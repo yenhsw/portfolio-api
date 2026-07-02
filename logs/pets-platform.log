@@ -1,0 +1,36 @@
+2026-07-02T10:10:36.434+07:00  INFO 15296 --- [pets-platform] [main] c.petsplatform.PetsPlatformApplication   : Starting PetsPlatformApplication using Java 21.0.11 with PID 15296 (E:\personal-portfolio\portfolio-api\target\classes started by Admin in E:\personal-portfolio\portfolio-api)
+2026-07-02T10:10:36.440+07:00  INFO 15296 --- [pets-platform] [main] c.petsplatform.PetsPlatformApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-07-02T10:10:36.952+07:00  INFO 15296 --- [pets-platform] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-07-02T10:10:37.014+07:00  INFO 15296 --- [pets-platform] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 51 ms. Found 1 JPA repository interface.
+2026-07-02T10:10:37.424+07:00  WARN 15296 --- [pets-platform] [main] trationDelegate$BeanPostProcessorChecker : Bean 'beanValidationConfig' of type [com.petsplatform.config.BeanValidationConfig$$SpringCGLIB$$0] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). The currently created BeanPostProcessor [methodValidationPostProcessor] is declared through a non-static factory method on that class; consider declaring it as static instead.
+2026-07-02T10:10:37.434+07:00  WARN 15296 --- [pets-platform] [main] trationDelegate$BeanPostProcessorChecker : Bean 'validator' of type [org.springframework.validation.beanvalidation.LocalValidatorFactoryBean] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected/applied to a currently created BeanPostProcessor [methodValidationPostProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies/advisors. If this bean does not have to be post-processed, declare it with ROLE_INFRASTRUCTURE.
+2026-07-02T10:10:37.791+07:00  INFO 15296 --- [pets-platform] [main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-07-02T10:10:37.804+07:00  INFO 15296 --- [pets-platform] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-07-02T10:10:37.805+07:00  INFO 15296 --- [pets-platform] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.54]
+2026-07-02T10:10:37.907+07:00  INFO 15296 --- [pets-platform] [main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-07-02T10:10:37.907+07:00  INFO 15296 --- [pets-platform] [main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1422 ms
+2026-07-02T10:10:38.052+07:00  INFO 15296 --- [pets-platform] [main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-07-02T10:10:38.119+07:00  INFO 15296 --- [pets-platform] [main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.49.Final
+2026-07-02T10:10:38.158+07:00  INFO 15296 --- [pets-platform] [main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-07-02T10:10:38.438+07:00  INFO 15296 --- [pets-platform] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-07-02T10:10:38.473+07:00  INFO 15296 --- [pets-platform] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-07-02T10:10:39.040+07:00  INFO 15296 --- [pets-platform] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@2336cd91
+2026-07-02T10:10:39.051+07:00  INFO 15296 --- [pets-platform] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-07-02T10:10:39.167+07:00  INFO 15296 --- [pets-platform] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 15.18
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-07-02T10:10:39.950+07:00  INFO 15296 --- [pets-platform] [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-07-02T10:10:40.067+07:00  INFO 15296 --- [pets-platform] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-07-02T10:10:40.315+07:00  INFO 15296 --- [pets-platform] [main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-07-02T10:10:41.347+07:00  INFO 15296 --- [pets-platform] [main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+2026-07-02T10:10:41.357+07:00  INFO 15296 --- [pets-platform] [main] c.petsplatform.PetsPlatformApplication   : Started PetsPlatformApplication in 5.446 seconds (process running for 5.777)
+2026-07-02T10:46:21.774+07:00  INFO 15296 --- [pets-platform] [SpringApplicationShutdownHook] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-07-02T10:46:21.778+07:00  INFO 15296 --- [pets-platform] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-07-02T10:46:21.783+07:00  INFO 15296 --- [pets-platform] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-07-02T10:46:21.785+07:00  INFO 15296 --- [pets-platform] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-07-02T10:46:21.785+07:00  INFO 15296 --- [pets-platform] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
