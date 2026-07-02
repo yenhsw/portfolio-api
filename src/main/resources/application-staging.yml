@@ -46,3 +46,7 @@ server:
     include-binding-errors: never
     include-stacktrace: never
     include-exception: false
+
+app:
+  admin:
+    seed-enabled: false

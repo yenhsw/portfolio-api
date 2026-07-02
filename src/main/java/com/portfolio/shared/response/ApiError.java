@@ -1,5 +1,6 @@
 package com.portfolio.shared.response;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.http.HttpStatus;
 
 public enum ApiError {
@@ -22,6 +23,8 @@ public enum ApiError {
     RESOURCE_ALREADY_EXISTS("ERR_1001", "Resource already exists", HttpStatus.CONFLICT),
     RESOURCE_NOT_FOUND("ERR_1002", "Resource not found", HttpStatus.NOT_FOUND),
     INVALID_CREDENTIALS("ERR_1003", "Invalid credentials", HttpStatus.UNAUTHORIZED),
+    AUTH_UNAUTHORIZED("AUTH_UNAUTHORIZED", "Unauthorized", HttpStatus.UNAUTHORIZED),
+    RATE_LIMIT("RATE_LIMIT", "Too many requests", HttpStatus.TOO_MANY_REQUESTS),
     TOKEN_EXPIRED("ERR_1004", "Token expired", HttpStatus.UNAUTHORIZED),
     TOKEN_INVALID("ERR_1005", "Token invalid", HttpStatus.UNAUTHORIZED),
     OPERATION_NOT_ALLOWED("ERR_1006", "Operation not allowed", HttpStatus.FORBIDDEN),
@@ -48,6 +51,7 @@ public enum ApiError {
         return message;
     }
 
+    @JsonIgnore
     public HttpStatus getHttpStatus() {
         return httpStatus;
     }

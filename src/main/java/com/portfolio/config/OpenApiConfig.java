@@ -1,9 +1,12 @@
 package com.portfolio.config;
 
+import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.info.License;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -12,12 +15,7 @@ import org.springframework.context.annotation.Configuration;
 import java.util.List;
 
 /**
- * OpenAPI / Swagger configuration.
- *
- * <p>Disables springdoc auto-configuration to avoid bean name conflicts,
- * and registers a single custom {@link OpenAPI} bean instead.
- *
- * <p>Requires: springdoc-openapi-starter-webmvc-ui
+ * Cấu hình OpenAPI / Swagger.
  */
 @Configuration
 public class OpenApiConfig {
@@ -29,39 +27,34 @@ public class OpenApiConfig {
     public OpenAPI customOpenAPI() {
         return new OpenAPI()
             .info(new Info()
-                .title("Pets Platform API")
+                .title("Portfolio API")
                 .version("1.0.0")
                 .description("""
-                    REST API for the Pets Platform application.
+                    REST API cho ứng dụng Portfolio.
 
-                    ## Modules
-                    - **TestApi** — Demo module showcasing all database patterns
+                    ## Xác thực
+                    - **Công khai:** `GET /api/public/*`, `POST /api/contact`, `POST /api/auth/login`
+                    - **Admin:** Bắt buộc Bearer JWT cho `/api/admin/*`, `/api/messages/*`, `/api/upload/*`
 
-                    ## Authentication
-                    Currently open (no auth). Add Spring Security filter to protect endpoints.
-
-                    ## Response Format
-                    All responses follow the `ApiResponse<T>` wrapper:
-                    ```json
-                    {
-                      "success": true,
-                      "message": "Success",
-                      "data": { ... },
-                      "timestamp": "2026-06-08T10:00:00Z",
-                      "error": null
-                    }
-                    ```
+                    ## Định dạng response
+                    Mọi response theo wrapper `ApiResponse<T>`.
                     """)
                 .contact(new Contact()
-                    .name("Pets Platform Team")
-                    .email("team@petsplatform.com"))
+                    .name("Portfolio Team")
+                    .email("admin@yenhs.dev"))
                 .license(new License()
                     .name("MIT")
                     .url("https://opensource.org/licenses/MIT")))
+            .components(new Components().addSecuritySchemes("bearerAuth",
+                new SecurityScheme()
+                    .type(SecurityScheme.Type.HTTP)
+                    .scheme("bearer")
+                    .bearerFormat("JWT")))
+            .addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
             .servers(List.of(
                 new Server()
                     .url("http://localhost:" + serverPort)
-                    .description("Local Development"),
+                    .description("Môi trường local"),
                 new Server()
                     .url("/")
                     .description("Production")));

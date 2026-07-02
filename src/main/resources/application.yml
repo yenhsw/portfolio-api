@@ -1,10 +1,12 @@
-# ===================================================================
+﻿# ===================================================================
 # BASE CONFIGURATION
 # Kế thừa bởi tất cả profile (dev, staging, prod)
 # Chỉ chứa config CHUNG, không chứa giá trị environment-specific
 # ===================================================================
 
 spring:
+  profiles:
+    active: dev
   application:
     name: portfolio-api
   datasource:
@@ -44,6 +46,23 @@ spring:
     hibernate:
       ddl-auto: update
     defer-datasource-initialization: true
+
+app:
+  cors:
+    allowed-origins: http://localhost:4200
+  jwt:
+    secret: ${JWT_SECRET:change-me-in-production-use-at-least-256-bit-secret-key!!}
+    access-token-expiration-seconds: 3600
+    refresh-token-expiration-days: 30
+  admin:
+    seed-enabled: false
+    seed-email: admin@yenhs.dev
+    seed-password: ${ADMIN_SEED_PASSWORD:}
+    seed-name: Yen Hoang
+    seed-avatar: https://api.dicebear.com/7.x/avataaars/svg?seed=Yen
+  auth:
+    login-rate-limit: 10
+    login-rate-window-seconds: 60
 
 server:
   port: 8080

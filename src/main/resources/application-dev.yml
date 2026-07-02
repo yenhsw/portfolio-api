@@ -35,6 +35,18 @@ spring:
       data-locations: classpath:db/data-dev.sql
       continue-on-error: true
 
+# ── Tài khoản admin mặc định (dev) ─────────────────────────────
+# Email:    admin@yenhs.dev
+# Password: Admin@123456
+# Tự tạo lần đầu khi app khởi động (AdminUserSeeder)
+app:
+  admin:
+    seed-enabled: true
+    seed-email: admin@yenhs.dev
+    seed-password: ${ADMIN_SEED_PASSWORD:Admin@123456}
+    seed-name: Yen Hoang
+    seed-avatar: https://api.dicebear.com/7.x/avataaars/svg?seed=Yen
+
 logging:
   level:
     root: INFO

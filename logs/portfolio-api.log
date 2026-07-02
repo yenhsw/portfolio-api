@@ -1904,3 +1904,406 @@ Caused by: org.hibernate.HibernateException: Unable to determine Dialect without
 	at org.hibernate.service.internal.AbstractServiceRegistryImpl.createService(AbstractServiceRegistryImpl.java:263) ~[hibernate-core-6.6.49.Final.jar:6.6.49.Final]
 	... 115 common frames omitted
 
+2026-07-02T17:06:48.461+07:00  INFO 2100 --- [portfolio-api] [main] com.portfolio.PortfolioApplication       : Starting PortfolioApplication using Java 21.0.11 with PID 2100 (E:\personal-portfolio\portfolio-api\target\classes started by Admin in E:\personal-portfolio\portfolio-api)
+2026-07-02T17:06:48.462+07:00  INFO 2100 --- [portfolio-api] [main] com.portfolio.PortfolioApplication       : No active profile set, falling back to 1 default profile: "default"
+2026-07-02T17:06:48.994+07:00  INFO 2100 --- [portfolio-api] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-07-02T17:06:49.064+07:00  INFO 2100 --- [portfolio-api] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 61 ms. Found 3 JPA repository interfaces.
+2026-07-02T17:06:49.493+07:00  WARN 2100 --- [portfolio-api] [main] trationDelegate$BeanPostProcessorChecker : Bean 'beanValidationConfig' of type [com.portfolio.config.BeanValidationConfig$$SpringCGLIB$$0] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). The currently created BeanPostProcessor [methodValidationPostProcessor] is declared through a non-static factory method on that class; consider declaring it as static instead.
+2026-07-02T17:06:49.508+07:00  WARN 2100 --- [portfolio-api] [main] trationDelegate$BeanPostProcessorChecker : Bean 'validator' of type [org.springframework.validation.beanvalidation.LocalValidatorFactoryBean] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected/applied to a currently created BeanPostProcessor [methodValidationPostProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies/advisors. If this bean does not have to be post-processed, declare it with ROLE_INFRASTRUCTURE.
+2026-07-02T17:06:49.893+07:00  INFO 2100 --- [portfolio-api] [main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-07-02T17:06:49.915+07:00  INFO 2100 --- [portfolio-api] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-07-02T17:06:49.915+07:00  INFO 2100 --- [portfolio-api] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.54]
+2026-07-02T17:06:49.980+07:00  INFO 2100 --- [portfolio-api] [main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-07-02T17:06:49.981+07:00  INFO 2100 --- [portfolio-api] [main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1480 ms
+2026-07-02T17:06:50.107+07:00  INFO 2100 --- [portfolio-api] [main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-07-02T17:06:50.168+07:00  INFO 2100 --- [portfolio-api] [main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.49.Final
+2026-07-02T17:06:50.210+07:00  INFO 2100 --- [portfolio-api] [main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-07-02T17:06:50.459+07:00  INFO 2100 --- [portfolio-api] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-07-02T17:06:50.485+07:00  INFO 2100 --- [portfolio-api] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-07-02T17:06:50.635+07:00  INFO 2100 --- [portfolio-api] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@163df259
+2026-07-02T17:06:50.637+07:00  INFO 2100 --- [portfolio-api] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-07-02T17:06:50.696+07:00  INFO 2100 --- [portfolio-api] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 15.18
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-07-02T17:06:51.507+07:00  INFO 2100 --- [portfolio-api] [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-07-02T17:06:51.656+07:00  WARN 2100 --- [portfolio-api] [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2026-07-02T17:06:51.656+07:00  WARN 2100 --- [portfolio-api] [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : constraint "ukcp8822350s9vtyww7xdbgeuvu" of relation "admin_users" does not exist, skipping
+2026-07-02T17:06:51.659+07:00  WARN 2100 --- [portfolio-api] [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Warning Code: 0, SQLState: 00000
+2026-07-02T17:06:51.660+07:00  WARN 2100 --- [portfolio-api] [main] o.h.engine.jdbc.spi.SqlExceptionHelper   : constraint "uko2mlirhldriil2y7krapq4frt" of relation "refresh_tokens" does not exist, skipping
+2026-07-02T17:06:51.668+07:00  INFO 2100 --- [portfolio-api] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-07-02T17:06:52.136+07:00  INFO 2100 --- [portfolio-api] [main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-07-02T17:06:53.329+07:00  INFO 2100 --- [portfolio-api] [main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+2026-07-02T17:06:53.337+07:00  INFO 2100 --- [portfolio-api] [main] com.portfolio.PortfolioApplication       : Started PortfolioApplication in 5.347 seconds (process running for 5.655)
+2026-07-02T17:07:17.876+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-07-02T17:07:17.876+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-07-02T17:07:17.877+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-07-02T17:07:17.963+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-1] c.p.s.l.filter.RequestLoggingFilter      : traceId="fb94704a-002a-4c27-be49-44be453305b1" requestId="20b2977b" method="GET" uri="/swagger-ui.html" status=302 duration=83ms body=
+2026-07-02T17:07:17.977+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-2] c.p.s.l.filter.RequestLoggingFilter      : traceId="6598dd1d-2e70-492c-835e-06caa2c48921" requestId="eebc8143" method="GET" uri="/swagger-ui/index.html" status=200 duration=9ms body=
+2026-07-02T17:07:18.002+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-3] c.p.s.l.filter.RequestLoggingFilter      : traceId="f5862aa9-61f7-4cb9-bbcb-011f08e3d3b8" requestId="0e418d9e" method="GET" uri="/swagger-ui/swagger-ui.css" status=200 duration=3ms body=
+2026-07-02T17:07:18.008+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-4] c.p.s.l.filter.RequestLoggingFilter      : traceId="287a7be2-794c-491b-8372-7f0eb48d6897" requestId="119503da" method="GET" uri="/swagger-ui/index.css" status=200 duration=4ms body=
+2026-07-02T17:07:18.012+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-6] c.p.s.l.filter.RequestLoggingFilter      : traceId="dd3c99ae-203e-407f-8de3-edfca1f78bd6" requestId="a961a79c" method="GET" uri="/swagger-ui/swagger-ui-standalone-preset.js" status=200 duration=6ms body=
+2026-07-02T17:07:18.018+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-5] c.p.s.l.filter.RequestLoggingFilter      : traceId="b3db7d0b-e40a-44f8-8d6a-2c0e00e17e65" requestId="261a847c" method="GET" uri="/swagger-ui/swagger-ui-bundle.js" status=200 duration=12ms body=
+2026-07-02T17:07:18.035+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-7] c.p.s.l.filter.RequestLoggingFilter      : traceId="d258d926-ef15-49e7-97ed-1b544fdd16c5" requestId="f9e7cc4c" method="GET" uri="/swagger-ui/swagger-initializer.js" status=200 duration=29ms body=
+2026-07-02T17:07:18.170+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-9] c.p.s.l.filter.RequestLoggingFilter      : traceId="cc4d2626-7202-4f2c-bf03-081aedb6a3da" requestId="cc5760d1" method="GET" uri="/swagger-ui/favicon-32x32.png" status=200 duration=3ms body=
+2026-07-02T17:07:18.183+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-8] c.p.s.l.filter.RequestLoggingFilter      : traceId="f93b21c6-a99b-4b3e-81f6-54d296d1bcc5" requestId="23c3e8a6" method="GET" uri="/v3/api-docs/swagger-config" status=200 duration=17ms body=
+2026-07-02T17:07:18.820+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-10] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 618 ms
+2026-07-02T17:07:18.839+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-10] c.p.s.l.filter.RequestLoggingFilter      : traceId="9822651c-276c-4e89-b9e0-dbb3c2baa3a1" requestId="ac236dcc" method="GET" uri="/v3/api-docs" status=200 duration=648ms body=
+2026-07-02T17:12:03.333+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-5] c.p.s.l.filter.RequestLoggingFilter      : traceId="6c468c7b-f146-4f28-9b98-fd6c077087b4" requestId="38b12c30" method="GET" uri="/swagger-ui/index.html" status=200 duration=4ms body=
+2026-07-02T17:12:03.351+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-9] c.p.s.l.filter.RequestLoggingFilter      : traceId="38e3020e-ab2d-4216-8601-be0140f0dc45" requestId="8498d992" method="GET" uri="/swagger-ui/index.css" status=200 duration=3ms body=
+2026-07-02T17:12:03.352+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-7] c.p.s.l.filter.RequestLoggingFilter      : traceId="fb12b4f7-9863-4e59-8e0e-952b925abf0d" requestId="027ec4cd" method="GET" uri="/swagger-ui/swagger-ui.css" status=200 duration=4ms body=
+2026-07-02T17:12:03.355+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-3] c.p.s.l.filter.RequestLoggingFilter      : traceId="3c4de773-fe15-45ec-83ae-5cd08d74b470" requestId="fe4485aa" method="GET" uri="/swagger-ui/swagger-initializer.js" status=200 duration=4ms body=
+2026-07-02T17:12:03.355+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-10] c.p.s.l.filter.RequestLoggingFilter      : traceId="e2bba204-f8a9-4889-b089-4671e59a14a4" requestId="dacb57d3" method="GET" uri="/swagger-ui/swagger-ui-standalone-preset.js" status=200 duration=4ms body=
+2026-07-02T17:12:03.361+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-8] c.p.s.l.filter.RequestLoggingFilter      : traceId="384dbe7b-f907-4959-a995-79f4bc375e87" requestId="1cc5b924" method="GET" uri="/swagger-ui/swagger-ui-bundle.js" status=200 duration=12ms body=
+2026-07-02T17:12:03.458+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-4] c.p.s.l.filter.RequestLoggingFilter      : traceId="07eace53-964d-419b-a6df-4e9fe6e02d21" requestId="5379de06" method="GET" uri="/v3/api-docs/swagger-config" status=200 duration=2ms body=
+2026-07-02T17:12:03.460+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-1] c.p.s.l.filter.RequestLoggingFilter      : traceId="1c36a581-784f-400c-8d0a-1605d4590570" requestId="569dc5a9" method="GET" uri="/swagger-ui/favicon-32x32.png" status=200 duration=2ms body=
+2026-07-02T17:12:03.475+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-6] c.p.s.l.filter.RequestLoggingFilter      : traceId="da1c1621-a4f0-464b-863a-f80172b96d89" requestId="a9621723" method="GET" uri="/swagger-ui/favicon-32x32.png" status=200 duration=2ms body=
+2026-07-02T17:12:03.477+07:00  INFO 2100 --- [portfolio-api] [http-nio-8080-exec-2] c.p.s.l.filter.RequestLoggingFilter      : traceId="18829523-dc6e-49f7-8e19-4dbafb65d382" requestId="fb05bb62" method="GET" uri="/v3/api-docs" status=200 duration=8ms body=
+2026-07-02T17:12:06.565+07:00  INFO 2100 --- [portfolio-api] [SpringApplicationShutdownHook] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-07-02T17:12:06.569+07:00  INFO 2100 --- [portfolio-api] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-07-02T17:12:06.575+07:00  INFO 2100 --- [portfolio-api] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-07-02T17:12:06.577+07:00  INFO 2100 --- [portfolio-api] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-07-02T17:12:06.579+07:00  INFO 2100 --- [portfolio-api] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-07-02T17:16:42.880+07:00  INFO 19276 --- [portfolio-api] [main] com.portfolio.PortfolioApplication       : Starting PortfolioApplication using Java 21.0.11 with PID 19276 (E:\personal-portfolio\portfolio-api\target\classes started by Admin in E:\personal-portfolio\portfolio-api)
+2026-07-02T17:16:42.882+07:00 DEBUG 19276 --- [portfolio-api] [main] com.portfolio.PortfolioApplication       : Running with Spring Boot v3.5.14, Spring v6.2.18
+2026-07-02T17:16:42.883+07:00  INFO 19276 --- [portfolio-api] [main] com.portfolio.PortfolioApplication       : The following 1 profile is active: "dev"
+2026-07-02T17:16:43.417+07:00  INFO 19276 --- [portfolio-api] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-07-02T17:16:43.485+07:00  INFO 19276 --- [portfolio-api] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 60 ms. Found 3 JPA repository interfaces.
+2026-07-02T17:16:43.890+07:00  WARN 19276 --- [portfolio-api] [main] trationDelegate$BeanPostProcessorChecker : Bean 'beanValidationConfig' of type [com.portfolio.config.BeanValidationConfig$$SpringCGLIB$$0] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). The currently created BeanPostProcessor [methodValidationPostProcessor] is declared through a non-static factory method on that class; consider declaring it as static instead.
+2026-07-02T17:16:43.899+07:00  WARN 19276 --- [portfolio-api] [main] trationDelegate$BeanPostProcessorChecker : Bean 'validator' of type [org.springframework.validation.beanvalidation.LocalValidatorFactoryBean] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected/applied to a currently created BeanPostProcessor [methodValidationPostProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies/advisors. If this bean does not have to be post-processed, declare it with ROLE_INFRASTRUCTURE.
+2026-07-02T17:16:44.268+07:00  INFO 19276 --- [portfolio-api] [main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-07-02T17:16:44.280+07:00  INFO 19276 --- [portfolio-api] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-07-02T17:16:44.280+07:00  INFO 19276 --- [portfolio-api] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.54]
+2026-07-02T17:16:44.338+07:00  INFO 19276 --- [portfolio-api] [main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-07-02T17:16:44.339+07:00  INFO 19276 --- [portfolio-api] [main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1417 ms
+2026-07-02T17:16:44.464+07:00  INFO 19276 --- [portfolio-api] [main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-07-02T17:16:44.510+07:00  INFO 19276 --- [portfolio-api] [main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.49.Final
+2026-07-02T17:16:44.541+07:00  INFO 19276 --- [portfolio-api] [main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-07-02T17:16:44.772+07:00  INFO 19276 --- [portfolio-api] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-07-02T17:16:44.797+07:00  INFO 19276 --- [portfolio-api] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-07-02T17:16:44.949+07:00  INFO 19276 --- [portfolio-api] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@3815a7d1
+2026-07-02T17:16:44.950+07:00  INFO 19276 --- [portfolio-api] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-07-02T17:16:45.008+07:00  INFO 19276 --- [portfolio-api] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 15.18
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-07-02T17:16:45.809+07:00  INFO 19276 --- [portfolio-api] [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-07-02T17:16:45.908+07:00  INFO 19276 --- [portfolio-api] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-07-02T17:16:46.207+07:00 DEBUG 19276 --- [portfolio-api] [main] c.p.i.security.JwtAuthenticationFilter   : Filter 'jwtAuthenticationFilter' configured for use
+2026-07-02T17:16:46.381+07:00  INFO 19276 --- [portfolio-api] [main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-07-02T17:16:47.084+07:00 DEBUG 19276 --- [portfolio-api] [main] s.w.s.m.m.a.RequestMappingHandlerMapping : 27 mappings in 'requestMappingHandlerMapping'
+2026-07-02T17:16:47.137+07:00 DEBUG 19276 --- [portfolio-api] [main] o.s.w.s.handler.SimpleUrlHandlerMapping  : Patterns [/webjars/**, /**, /swagger-ui*/*swagger-initializer.js, /swagger-ui*/**] in 'resourceHandlerMapping'
+2026-07-02T17:16:47.352+07:00 DEBUG 19276 --- [portfolio-api] [main] s.w.s.m.m.a.RequestMappingHandlerAdapter : ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+2026-07-02T17:16:47.397+07:00 DEBUG 19276 --- [portfolio-api] [main] .m.m.a.ExceptionHandlerExceptionResolver : ControllerAdvice beans: 2 @ExceptionHandler, 1 ResponseBodyAdvice
+2026-07-02T17:16:47.617+07:00  INFO 19276 --- [portfolio-api] [main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+2026-07-02T17:16:47.625+07:00  INFO 19276 --- [portfolio-api] [main] com.portfolio.PortfolioApplication       : Started PortfolioApplication in 5.213 seconds (process running for 5.525)
+2026-07-02T17:16:47.712+07:00 DEBUG 19276 --- [portfolio-api] [main] org.hibernate.SQL                        : 
+    select
+        au1_0.id 
+    from
+        admin_users au1_0 
+    where
+        upper(au1_0.email)=upper(?) 
+    fetch
+        first ? rows only
+2026-07-02T17:16:47.713+07:00 TRACE 19276 --- [portfolio-api] [main] org.hibernate.orm.jdbc.bind              : binding parameter (1:VARCHAR) <- [admin@yenhs.dev]
+2026-07-02T17:16:47.714+07:00 TRACE 19276 --- [portfolio-api] [main] org.hibernate.orm.jdbc.bind              : binding parameter (2:INTEGER) <- [1]
+2026-07-02T17:16:48.087+07:00 DEBUG 19276 --- [portfolio-api] [main] org.hibernate.SQL                        : 
+    insert 
+    into
+        admin_users
+        (avatar, created_at, created_by, deleted, email, is_active, last_login_at, name, password_hash, role, updated_at, updated_by, id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-07-02T17:16:48.088+07:00 TRACE 19276 --- [portfolio-api] [main] org.hibernate.orm.jdbc.bind              : binding parameter (1:VARCHAR) <- [https://api.dicebear.com/7.x/avataaars/svg?seed=Yen]
+2026-07-02T17:16:48.088+07:00 TRACE 19276 --- [portfolio-api] [main] org.hibernate.orm.jdbc.bind              : binding parameter (2:TIMESTAMP_UTC) <- [2026-07-02T10:16:48.061334900Z]
+2026-07-02T17:16:48.089+07:00 TRACE 19276 --- [portfolio-api] [main] org.hibernate.orm.jdbc.bind              : binding parameter (3:VARCHAR) <- [system]
+2026-07-02T17:16:48.089+07:00 TRACE 19276 --- [portfolio-api] [main] org.hibernate.orm.jdbc.bind              : binding parameter (4:BOOLEAN) <- [false]
+2026-07-02T17:16:48.089+07:00 TRACE 19276 --- [portfolio-api] [main] org.hibernate.orm.jdbc.bind              : binding parameter (5:VARCHAR) <- [admin@yenhs.dev]
+2026-07-02T17:16:48.090+07:00 TRACE 19276 --- [portfolio-api] [main] org.hibernate.orm.jdbc.bind              : binding parameter (6:BOOLEAN) <- [true]
+2026-07-02T17:16:48.090+07:00 TRACE 19276 --- [portfolio-api] [main] org.hibernate.orm.jdbc.bind              : binding parameter (7:TIMESTAMP_UTC) <- [null]
+2026-07-02T17:16:48.090+07:00 TRACE 19276 --- [portfolio-api] [main] org.hibernate.orm.jdbc.bind              : binding parameter (8:VARCHAR) <- [Yen Hoang]
+2026-07-02T17:16:48.090+07:00 TRACE 19276 --- [portfolio-api] [main] org.hibernate.orm.jdbc.bind              : binding parameter (9:VARCHAR) <- [$2a$12$k9.p8s/j6rMfJGlqMfFRUukyTXRSUet72D8XHwKgL/DLqBlprOhzm]
+2026-07-02T17:16:48.091+07:00 TRACE 19276 --- [portfolio-api] [main] org.hibernate.orm.jdbc.bind              : binding parameter (10:VARCHAR) <- [ADMIN]
+2026-07-02T17:16:48.091+07:00 TRACE 19276 --- [portfolio-api] [main] org.hibernate.orm.jdbc.bind              : binding parameter (11:TIMESTAMP_UTC) <- [2026-07-02T10:16:48.061334900Z]
+2026-07-02T17:16:48.091+07:00 TRACE 19276 --- [portfolio-api] [main] org.hibernate.orm.jdbc.bind              : binding parameter (12:VARCHAR) <- [system]
+2026-07-02T17:16:48.092+07:00 TRACE 19276 --- [portfolio-api] [main] org.hibernate.orm.jdbc.bind              : binding parameter (13:UUID) <- [bfae5bca-1d06-4a07-bf1f-49d39243043c]
+2026-07-02T17:16:48.098+07:00  INFO 19276 --- [portfolio-api] [main] com.portfolio.config.AdminUserSeeder     : Seeded admin user: admin@yenhs.dev
+2026-07-02T17:19:19.573+07:00  INFO 19276 --- [portfolio-api] [http-nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-07-02T17:19:19.574+07:00  INFO 19276 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-07-02T17:19:19.574+07:00 DEBUG 19276 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Detected StandardServletMultipartResolver
+2026-07-02T17:19:19.575+07:00 DEBUG 19276 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Detected AcceptHeaderLocaleResolver
+2026-07-02T17:19:19.575+07:00 DEBUG 19276 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Detected FixedThemeResolver
+2026-07-02T17:19:19.577+07:00 DEBUG 19276 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@31a266e0
+2026-07-02T17:19:19.577+07:00 DEBUG 19276 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Detected org.springframework.web.servlet.support.SessionFlashMapManager@5c1a728
+2026-07-02T17:19:19.578+07:00 DEBUG 19276 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+2026-07-02T17:19:19.578+07:00  INFO 19276 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 4 ms
+2026-07-02T17:19:19.630+07:00 DEBUG 19276 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : POST "/api/auth/login", parameters={}
+2026-07-02T17:19:19.633+07:00 DEBUG 19276 --- [portfolio-api] [http-nio-8080-exec-1] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.portfolio.module.auth.AuthController#login(LoginRequest, HttpServletRequest)
+2026-07-02T17:19:19.732+07:00 DEBUG 19276 --- [portfolio-api] [http-nio-8080-exec-1] m.m.a.RequestResponseBodyMethodProcessor : Read "application/json;charset=UTF-8" to [LoginRequest[email=admin@yenhs.dev, password=Admin@123456, rememberMe=null]]
+2026-07-02T17:19:19.784+07:00 DEBUG 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    select
+        au1_0.id,
+        au1_0.avatar,
+        au1_0.created_at,
+        au1_0.created_by,
+        au1_0.deleted,
+        au1_0.email,
+        au1_0.is_active,
+        au1_0.last_login_at,
+        au1_0.name,
+        au1_0.password_hash,
+        au1_0.role,
+        au1_0.updated_at,
+        au1_0.updated_by 
+    from
+        admin_users au1_0 
+    where
+        upper(au1_0.email)=upper(?)
+2026-07-02T17:19:19.785+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (1:VARCHAR) <- [admin@yenhs.dev]
+2026-07-02T17:19:20.168+07:00 DEBUG 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    insert 
+    into
+        refresh_tokens
+        (created_at, created_by, deleted, expires_at, revoked_at, token_hash, updated_at, updated_by, user_id, id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-07-02T17:19:20.168+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (1:TIMESTAMP_UTC) <- [2026-07-02T10:19:20.165322500Z]
+2026-07-02T17:19:20.169+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (2:VARCHAR) <- [admin@yenhs.dev]
+2026-07-02T17:19:20.169+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (3:BOOLEAN) <- [false]
+2026-07-02T17:19:20.169+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (4:TIMESTAMP_UTC) <- [2026-08-01T10:19:20.162330800Z]
+2026-07-02T17:19:20.169+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (5:TIMESTAMP_UTC) <- [null]
+2026-07-02T17:19:20.170+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (6:VARCHAR) <- [2949c55473b4fded1c00d5a7d792577dbc42561864e8a98a1976f101c0b038ad]
+2026-07-02T17:19:20.170+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (7:TIMESTAMP_UTC) <- [2026-07-02T10:19:20.165322500Z]
+2026-07-02T17:19:20.171+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (8:VARCHAR) <- [admin@yenhs.dev]
+2026-07-02T17:19:20.171+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (9:UUID) <- [bfae5bca-1d06-4a07-bf1f-49d39243043c]
+2026-07-02T17:19:20.171+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (10:UUID) <- [56cf62e4-07aa-4bda-9a30-eef178d2c044]
+2026-07-02T17:19:20.177+07:00 DEBUG 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.SQL                        : 
+    update
+        admin_users 
+    set
+        avatar=?,
+        deleted=?,
+        email=?,
+        is_active=?,
+        last_login_at=?,
+        name=?,
+        password_hash=?,
+        role=?,
+        updated_at=?,
+        updated_by=? 
+    where
+        id=?
+2026-07-02T17:19:20.179+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (1:VARCHAR) <- [https://api.dicebear.com/7.x/avataaars/svg?seed=Yen]
+2026-07-02T17:19:20.179+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (2:BOOLEAN) <- [false]
+2026-07-02T17:19:20.179+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (3:VARCHAR) <- [admin@yenhs.dev]
+2026-07-02T17:19:20.180+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (4:BOOLEAN) <- [true]
+2026-07-02T17:19:20.180+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (5:TIMESTAMP_UTC) <- [2026-07-02T10:19:20.097399400Z]
+2026-07-02T17:19:20.181+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (6:VARCHAR) <- [Yen Hoang]
+2026-07-02T17:19:20.181+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (7:VARCHAR) <- [$2a$12$k9.p8s/j6rMfJGlqMfFRUukyTXRSUet72D8XHwKgL/DLqBlprOhzm]
+2026-07-02T17:19:20.181+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (8:VARCHAR) <- [ADMIN]
+2026-07-02T17:19:20.181+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (9:TIMESTAMP_UTC) <- [2026-07-02T10:19:20.166319900Z]
+2026-07-02T17:19:20.182+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (10:VARCHAR) <- [system]
+2026-07-02T17:19:20.182+07:00 TRACE 19276 --- [portfolio-api] [http-nio-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (11:UUID) <- [bfae5bca-1d06-4a07-bf1f-49d39243043c]
+2026-07-02T17:19:20.204+07:00 DEBUG 19276 --- [portfolio-api] [http-nio-8080-exec-1] o.s.w.s.m.m.a.HttpEntityMethodProcessor  : Using 'application/json', given [*/*] and supported [application/json, application/*+json, application/yaml]
+2026-07-02T17:19:20.205+07:00 DEBUG 19276 --- [portfolio-api] [http-nio-8080-exec-1] o.s.w.s.m.m.a.HttpEntityMethodProcessor  : Writing [com.portfolio.shared.response.ApiResponse@2685620a]
+2026-07-02T17:19:20.212+07:00 DEBUG 19276 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-07-02T17:19:20.213+07:00  INFO 19276 --- [portfolio-api] [http-nio-8080-exec-1] c.p.s.l.filter.RequestLoggingFilter      : traceId="ae326924-1d21-4da1-ba2a-1b8fc82bf946" requestId="f63fe2e9" method="POST" uri="/api/auth/login" status=200 duration=632ms body={
+  "email": "admin@yenhs.dev",
+  "password":"[MASKED]"
+}
+2026-07-02T17:19:53.113+07:00  INFO 19276 --- [portfolio-api] [SpringApplicationShutdownHook] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-07-02T17:19:53.117+07:00  INFO 19276 --- [portfolio-api] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-07-02T17:19:53.124+07:00  INFO 19276 --- [portfolio-api] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-07-02T17:19:53.126+07:00  INFO 19276 --- [portfolio-api] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-07-02T17:19:53.128+07:00  INFO 19276 --- [portfolio-api] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-07-02T17:20:58.931+07:00  INFO 6556 --- [portfolio-api] [main] com.portfolio.PortfolioApplication       : Starting PortfolioApplication using Java 21.0.11 with PID 6556 (E:\personal-portfolio\portfolio-api\target\classes started by Admin in E:\personal-portfolio\portfolio-api)
+2026-07-02T17:20:58.932+07:00 DEBUG 6556 --- [portfolio-api] [main] com.portfolio.PortfolioApplication       : Running with Spring Boot v3.5.14, Spring v6.2.18
+2026-07-02T17:20:58.933+07:00  INFO 6556 --- [portfolio-api] [main] com.portfolio.PortfolioApplication       : The following 1 profile is active: "dev"
+2026-07-02T17:20:59.497+07:00  INFO 6556 --- [portfolio-api] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-07-02T17:20:59.564+07:00  INFO 6556 --- [portfolio-api] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 59 ms. Found 3 JPA repository interfaces.
+2026-07-02T17:20:59.984+07:00  WARN 6556 --- [portfolio-api] [main] trationDelegate$BeanPostProcessorChecker : Bean 'beanValidationConfig' of type [com.portfolio.config.BeanValidationConfig$$SpringCGLIB$$0] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). The currently created BeanPostProcessor [methodValidationPostProcessor] is declared through a non-static factory method on that class; consider declaring it as static instead.
+2026-07-02T17:20:59.992+07:00  WARN 6556 --- [portfolio-api] [main] trationDelegate$BeanPostProcessorChecker : Bean 'validator' of type [org.springframework.validation.beanvalidation.LocalValidatorFactoryBean] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected/applied to a currently created BeanPostProcessor [methodValidationPostProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies/advisors. If this bean does not have to be post-processed, declare it with ROLE_INFRASTRUCTURE.
+2026-07-02T17:21:00.385+07:00  INFO 6556 --- [portfolio-api] [main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-07-02T17:21:00.397+07:00  INFO 6556 --- [portfolio-api] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-07-02T17:21:00.398+07:00  INFO 6556 --- [portfolio-api] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.54]
+2026-07-02T17:21:00.455+07:00  INFO 6556 --- [portfolio-api] [main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-07-02T17:21:00.455+07:00  INFO 6556 --- [portfolio-api] [main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1482 ms
+2026-07-02T17:21:00.580+07:00  INFO 6556 --- [portfolio-api] [main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-07-02T17:21:00.630+07:00  INFO 6556 --- [portfolio-api] [main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.49.Final
+2026-07-02T17:21:00.661+07:00  INFO 6556 --- [portfolio-api] [main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-07-02T17:21:00.889+07:00  INFO 6556 --- [portfolio-api] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-07-02T17:21:00.916+07:00  INFO 6556 --- [portfolio-api] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-07-02T17:21:01.175+07:00  INFO 6556 --- [portfolio-api] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@24dc150c
+2026-07-02T17:21:01.177+07:00  INFO 6556 --- [portfolio-api] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-07-02T17:21:01.238+07:00  INFO 6556 --- [portfolio-api] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 15.18
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-07-02T17:21:02.039+07:00  INFO 6556 --- [portfolio-api] [main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-07-02T17:21:02.133+07:00  INFO 6556 --- [portfolio-api] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-07-02T17:21:02.398+07:00 DEBUG 6556 --- [portfolio-api] [main] c.p.i.security.JwtAuthenticationFilter   : Filter 'jwtAuthenticationFilter' configured for use
+2026-07-02T17:21:02.575+07:00  INFO 6556 --- [portfolio-api] [main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-07-02T17:21:03.283+07:00 DEBUG 6556 --- [portfolio-api] [main] s.w.s.m.m.a.RequestMappingHandlerMapping : 27 mappings in 'requestMappingHandlerMapping'
+2026-07-02T17:21:03.336+07:00 DEBUG 6556 --- [portfolio-api] [main] o.s.w.s.handler.SimpleUrlHandlerMapping  : Patterns [/webjars/**, /**, /swagger-ui*/*swagger-initializer.js, /swagger-ui*/**] in 'resourceHandlerMapping'
+2026-07-02T17:21:03.555+07:00 DEBUG 6556 --- [portfolio-api] [main] s.w.s.m.m.a.RequestMappingHandlerAdapter : ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+2026-07-02T17:21:03.603+07:00 DEBUG 6556 --- [portfolio-api] [main] .m.m.a.ExceptionHandlerExceptionResolver : ControllerAdvice beans: 2 @ExceptionHandler, 1 ResponseBodyAdvice
+2026-07-02T17:21:03.785+07:00  INFO 6556 --- [portfolio-api] [main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+2026-07-02T17:21:03.793+07:00  INFO 6556 --- [portfolio-api] [main] com.portfolio.PortfolioApplication       : Started PortfolioApplication in 5.347 seconds (process running for 5.663)
+2026-07-02T17:21:03.875+07:00 DEBUG 6556 --- [portfolio-api] [main] org.hibernate.SQL                        : 
+    select
+        au1_0.id 
+    from
+        admin_users au1_0 
+    where
+        upper(au1_0.email)=upper(?) 
+    fetch
+        first ? rows only
+2026-07-02T17:21:03.877+07:00 TRACE 6556 --- [portfolio-api] [main] org.hibernate.orm.jdbc.bind              : binding parameter (1:VARCHAR) <- [admin@yenhs.dev]
+2026-07-02T17:21:03.877+07:00 TRACE 6556 --- [portfolio-api] [main] org.hibernate.orm.jdbc.bind              : binding parameter (2:INTEGER) <- [1]
+2026-07-02T17:21:03.890+07:00  INFO 6556 --- [portfolio-api] [main] com.portfolio.config.AdminUserSeeder     : Admin user already exists: admin@yenhs.dev
+2026-07-02T17:21:49.064+07:00  INFO 6556 --- [portfolio-api] [http-nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-07-02T17:21:49.064+07:00  INFO 6556 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-07-02T17:21:49.065+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Detected StandardServletMultipartResolver
+2026-07-02T17:21:49.065+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Detected AcceptHeaderLocaleResolver
+2026-07-02T17:21:49.065+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Detected FixedThemeResolver
+2026-07-02T17:21:49.066+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@12223aed
+2026-07-02T17:21:49.067+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Detected org.springframework.web.servlet.support.SessionFlashMapManager@11105fbe
+2026-07-02T17:21:49.068+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+2026-07-02T17:21:49.068+07:00  INFO 6556 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 4 ms
+2026-07-02T17:21:49.104+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : GET "/swagger-ui/index.html", parameters={}
+2026-07-02T17:21:49.109+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-1] o.s.w.s.handler.SimpleUrlHandlerMapping  : Mapped to ResourceHttpRequestHandler [classpath [META-INF/resources/webjars/]]
+2026-07-02T17:21:49.148+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-07-02T17:21:49.149+07:00  INFO 6556 --- [portfolio-api] [http-nio-8080-exec-1] c.p.s.l.filter.RequestLoggingFilter      : traceId="ae19279c-af00-4b16-b833-76481c981309" requestId="0c77a2b2" method="GET" uri="/swagger-ui/index.html" status=200 duration=78ms body=
+2026-07-02T17:21:49.169+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-2] o.s.web.servlet.DispatcherServlet        : GET "/swagger-ui/swagger-ui.css", parameters={}
+2026-07-02T17:21:49.169+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-3] o.s.web.servlet.DispatcherServlet        : GET "/swagger-ui/index.css", parameters={}
+2026-07-02T17:21:49.170+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-2] o.s.w.s.handler.SimpleUrlHandlerMapping  : Mapped to ResourceHttpRequestHandler [classpath [META-INF/resources/webjars/]]
+2026-07-02T17:21:49.170+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-3] o.s.w.s.handler.SimpleUrlHandlerMapping  : Mapped to ResourceHttpRequestHandler [classpath [META-INF/resources/webjars/]]
+2026-07-02T17:21:49.171+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-5] o.s.web.servlet.DispatcherServlet        : GET "/swagger-ui/swagger-ui-standalone-preset.js", parameters={}
+2026-07-02T17:21:49.171+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-6] o.s.web.servlet.DispatcherServlet        : GET "/swagger-ui/swagger-initializer.js", parameters={}
+2026-07-02T17:21:49.171+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-4] o.s.web.servlet.DispatcherServlet        : GET "/swagger-ui/swagger-ui-bundle.js", parameters={}
+2026-07-02T17:21:49.172+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-5] o.s.w.s.handler.SimpleUrlHandlerMapping  : Mapped to ResourceHttpRequestHandler [classpath [META-INF/resources/webjars/]]
+2026-07-02T17:21:49.173+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-6] o.s.w.s.handler.SimpleUrlHandlerMapping  : Mapped to ResourceHttpRequestHandler [classpath [META-INF/resources/webjars/]]
+2026-07-02T17:21:49.173+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-3] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-07-02T17:21:49.173+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-4] o.s.w.s.handler.SimpleUrlHandlerMapping  : Mapped to ResourceHttpRequestHandler [classpath [META-INF/resources/webjars/]]
+2026-07-02T17:21:49.173+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-2] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-07-02T17:21:49.174+07:00  INFO 6556 --- [portfolio-api] [http-nio-8080-exec-3] c.p.s.l.filter.RequestLoggingFilter      : traceId="a711cf1b-fd4d-4317-a168-55b3b997876c" requestId="8bc43eb6" method="GET" uri="/swagger-ui/index.css" status=200 duration=6ms body=
+2026-07-02T17:21:49.174+07:00  INFO 6556 --- [portfolio-api] [http-nio-8080-exec-2] c.p.s.l.filter.RequestLoggingFilter      : traceId="51407b52-ea09-4e75-bca0-25da6f396759" requestId="74353b26" method="GET" uri="/swagger-ui/swagger-ui.css" status=200 duration=6ms body=
+2026-07-02T17:21:49.177+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-5] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-07-02T17:21:49.178+07:00  INFO 6556 --- [portfolio-api] [http-nio-8080-exec-5] c.p.s.l.filter.RequestLoggingFilter      : traceId="4bcef5eb-1fc4-46f5-9ea0-9600acc48542" requestId="6492a70e" method="GET" uri="/swagger-ui/swagger-ui-standalone-preset.js" status=200 duration=8ms body=
+2026-07-02T17:21:49.184+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-4] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-07-02T17:21:49.185+07:00  INFO 6556 --- [portfolio-api] [http-nio-8080-exec-4] c.p.s.l.filter.RequestLoggingFilter      : traceId="037102cb-396e-43e2-afd5-d61d8115833f" requestId="1de6cf8e" method="GET" uri="/swagger-ui/swagger-ui-bundle.js" status=200 duration=15ms body=
+2026-07-02T17:21:49.206+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-6] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-07-02T17:21:49.207+07:00  INFO 6556 --- [portfolio-api] [http-nio-8080-exec-6] c.p.s.l.filter.RequestLoggingFilter      : traceId="65002335-2c0d-479a-a097-2c7f278255f0" requestId="0398b899" method="GET" uri="/swagger-ui/swagger-initializer.js" status=200 duration=37ms body=
+2026-07-02T17:21:49.330+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-7] o.s.web.servlet.DispatcherServlet        : GET "/v3/api-docs/swagger-config", parameters={}
+2026-07-02T17:21:49.330+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-7] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to org.springdoc.webmvc.ui.SwaggerConfigResource#openapiJson(HttpServletRequest)
+2026-07-02T17:21:49.331+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-8] o.s.web.servlet.DispatcherServlet        : GET "/swagger-ui/favicon-32x32.png", parameters={}
+2026-07-02T17:21:49.332+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-8] o.s.w.s.handler.SimpleUrlHandlerMapping  : Mapped to ResourceHttpRequestHandler [classpath [META-INF/resources/webjars/]]
+2026-07-02T17:21:49.333+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-8] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-07-02T17:21:49.334+07:00  INFO 6556 --- [portfolio-api] [http-nio-8080-exec-8] c.p.s.l.filter.RequestLoggingFilter      : traceId="89d68a16-1dc3-4902-9277-f64c6a248c8e" requestId="ea67ead2" method="GET" uri="/swagger-ui/favicon-32x32.png" status=200 duration=4ms body=
+2026-07-02T17:21:49.346+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-7] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [*/*] and supported [application/json]
+2026-07-02T17:21:49.374+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-7] m.m.a.RequestResponseBodyMethodProcessor : Writing [{configUrl=/v3/api-docs/swagger-config, oauth2RedirectUrl=http://localhost:8080/swagger-ui/oauth2-re (truncated)...]
+2026-07-02T17:21:49.378+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-7] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-07-02T17:21:49.379+07:00  INFO 6556 --- [portfolio-api] [http-nio-8080-exec-7] c.p.s.l.filter.RequestLoggingFilter      : traceId="5a1b26db-634e-4ce7-b1ea-76b628843638" requestId="17b30e64" method="GET" uri="/v3/api-docs/swagger-config" status=200 duration=51ms body=
+2026-07-02T17:21:49.392+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-9] o.s.web.servlet.DispatcherServlet        : GET "/v3/api-docs", parameters={}
+2026-07-02T17:21:49.393+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-9] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to org.springdoc.webmvc.api.OpenApiWebMvcResource#openapiJson(HttpServletRequest, String, Locale)
+2026-07-02T17:21:49.981+07:00  INFO 6556 --- [portfolio-api] [http-nio-8080-exec-9] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 579 ms
+2026-07-02T17:21:50.001+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-9] m.m.a.RequestResponseBodyMethodProcessor : Using 'application/json', given [application/json, */*] and supported [application/json]
+2026-07-02T17:21:50.005+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-9] m.m.a.RequestResponseBodyMethodProcessor : Writing [{123, 34, 111, 112, 101, 110, 97, 112, 105, 34, 58, 34, 51, 46, 49, 46, 48, 34, 44, 34, 105, 110, 10 (truncated)...]
+2026-07-02T17:21:50.006+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-9] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-07-02T17:21:50.006+07:00  INFO 6556 --- [portfolio-api] [http-nio-8080-exec-9] c.p.s.l.filter.RequestLoggingFilter      : traceId="09f6eddc-4c6c-4e5c-8a19-8590ec924018" requestId="d9a342da" method="GET" uri="/v3/api-docs" status=200 duration=615ms body=
+2026-07-02T17:22:14.816+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-10] o.s.web.servlet.DispatcherServlet        : POST "/api/auth/login", parameters={}
+2026-07-02T17:22:14.816+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-10] s.w.s.m.m.a.RequestMappingHandlerMapping : Mapped to com.portfolio.module.auth.AuthController#login(LoginRequest, HttpServletRequest)
+2026-07-02T17:22:14.835+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-10] m.m.a.RequestResponseBodyMethodProcessor : Read "application/json;charset=UTF-8" to [LoginRequest[email=admin@yenhs.dev, password=Admin@123456]]
+2026-07-02T17:22:14.889+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.SQL                        : 
+    select
+        au1_0.id,
+        au1_0.avatar,
+        au1_0.created_at,
+        au1_0.created_by,
+        au1_0.deleted,
+        au1_0.email,
+        au1_0.is_active,
+        au1_0.last_login_at,
+        au1_0.name,
+        au1_0.password_hash,
+        au1_0.role,
+        au1_0.updated_at,
+        au1_0.updated_by 
+    from
+        admin_users au1_0 
+    where
+        upper(au1_0.email)=upper(?)
+2026-07-02T17:22:14.891+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (1:VARCHAR) <- [admin@yenhs.dev]
+2026-07-02T17:22:15.316+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.SQL                        : 
+    insert 
+    into
+        refresh_tokens
+        (created_at, created_by, deleted, expires_at, revoked_at, token_hash, updated_at, updated_by, user_id, id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+2026-07-02T17:22:15.317+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (1:TIMESTAMP_UTC) <- [2026-07-02T10:22:15.291427600Z]
+2026-07-02T17:22:15.318+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (2:VARCHAR) <- [admin@yenhs.dev]
+2026-07-02T17:22:15.318+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (3:BOOLEAN) <- [false]
+2026-07-02T17:22:15.318+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (4:TIMESTAMP_UTC) <- [2026-08-01T10:22:15.272420600Z]
+2026-07-02T17:22:15.318+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (5:TIMESTAMP_UTC) <- [null]
+2026-07-02T17:22:15.319+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (6:VARCHAR) <- [4043d9e2ec8432ace5b952467a0d63b888c841c46f23f0195c31460c7faf5602]
+2026-07-02T17:22:15.319+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (7:TIMESTAMP_UTC) <- [2026-07-02T10:22:15.291427600Z]
+2026-07-02T17:22:15.319+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (8:VARCHAR) <- [admin@yenhs.dev]
+2026-07-02T17:22:15.319+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (9:UUID) <- [bfae5bca-1d06-4a07-bf1f-49d39243043c]
+2026-07-02T17:22:15.320+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (10:UUID) <- [20c0bdee-31cb-4938-8971-cdb1c9b6319a]
+2026-07-02T17:22:15.327+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.SQL                        : 
+    update
+        admin_users 
+    set
+        avatar=?,
+        deleted=?,
+        email=?,
+        is_active=?,
+        last_login_at=?,
+        name=?,
+        password_hash=?,
+        role=?,
+        updated_at=?,
+        updated_by=? 
+    where
+        id=?
+2026-07-02T17:22:15.328+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (1:VARCHAR) <- [https://api.dicebear.com/7.x/avataaars/svg?seed=Yen]
+2026-07-02T17:22:15.328+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (2:BOOLEAN) <- [false]
+2026-07-02T17:22:15.328+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (3:VARCHAR) <- [admin@yenhs.dev]
+2026-07-02T17:22:15.329+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (4:BOOLEAN) <- [true]
+2026-07-02T17:22:15.329+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (5:TIMESTAMP_UTC) <- [2026-07-02T10:22:15.211767500Z]
+2026-07-02T17:22:15.329+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (6:VARCHAR) <- [Yen Hoang]
+2026-07-02T17:22:15.329+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (7:VARCHAR) <- [$2a$12$k9.p8s/j6rMfJGlqMfFRUukyTXRSUet72D8XHwKgL/DLqBlprOhzm]
+2026-07-02T17:22:15.329+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (8:VARCHAR) <- [ADMIN]
+2026-07-02T17:22:15.330+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (9:TIMESTAMP_UTC) <- [2026-07-02T10:22:15.300088300Z]
+2026-07-02T17:22:15.330+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (10:VARCHAR) <- [system]
+2026-07-02T17:22:15.330+07:00 TRACE 6556 --- [portfolio-api] [http-nio-8080-exec-10] org.hibernate.orm.jdbc.bind              : binding parameter (11:UUID) <- [bfae5bca-1d06-4a07-bf1f-49d39243043c]
+2026-07-02T17:22:15.339+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-10] o.s.w.s.m.m.a.HttpEntityMethodProcessor  : Using 'application/json', given [*/*] and supported [application/json, application/*+json, application/yaml]
+2026-07-02T17:22:15.340+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-10] o.s.w.s.m.m.a.HttpEntityMethodProcessor  : Writing [com.portfolio.shared.response.ApiResponse@40cb9ab5]
+2026-07-02T17:22:15.343+07:00 DEBUG 6556 --- [portfolio-api] [http-nio-8080-exec-10] o.s.web.servlet.DispatcherServlet        : Completed 200 OK
+2026-07-02T17:22:15.344+07:00  INFO 6556 --- [portfolio-api] [http-nio-8080-exec-10] c.p.s.l.filter.RequestLoggingFilter      : traceId="096c3bbd-41ff-4133-bb19-da50ff4e0626" requestId="4e282772" method="POST" uri="/api/auth/login" status=200 duration=537ms body={
+  "email": "admin@yenhs.dev",
+  "password":"[MASKED]"
+}
+2026-07-02T17:22:33.989+07:00  INFO 6556 --- [portfolio-api] [http-nio-8080-exec-1] c.p.s.l.filter.RequestLoggingFilter      : traceId="c125fc7a-d3eb-4264-87e9-233429cf6196" requestId="2072a559" method="POST" uri="/api/auth/logout" status=401 duration=19ms body={
+  "refreshToken":"[MASKED]"
+}
+2026-07-02T17:22:33.990+07:00  WARN 6556 --- [portfolio-api] [http-nio-8080-exec-1] c.p.s.l.filter.RequestLoggingFilter      : traceId="c125fc7a-d3eb-4264-87e9-233429cf6196" responseBody={"success":false,"message":"Unauthorized","timestamp":"2026-07-02T10:22:33.988831900Z","error":"AUTH_UNAUTHORIZED"}
+2026-07-02T17:22:43.286+07:00  INFO 6556 --- [portfolio-api] [http-nio-8080-exec-3] c.p.s.l.filter.RequestLoggingFilter      : traceId="2ebb3e25-be4c-461a-8b0f-2a4a1ef041a8" requestId="9e23e076" method="POST" uri="/api/auth/logout" status=401 duration=1ms body={
+  "refreshToken":"[MASKED]",
+    "refreshToken":"[MASKED]"
+}
+2026-07-02T17:22:43.287+07:00  WARN 6556 --- [portfolio-api] [http-nio-8080-exec-3] c.p.s.l.filter.RequestLoggingFilter      : traceId="2ebb3e25-be4c-461a-8b0f-2a4a1ef041a8" responseBody={"success":false,"message":"Unauthorized","timestamp":"2026-07-02T10:22:43.286459500Z","error":"AUTH_UNAUTHORIZED"}

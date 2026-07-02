@@ -3,6 +3,8 @@ package com.portfolio.shared.exception;
 import com.portfolio.shared.response.ApiError;
 import com.portfolio.shared.response.ApiResponse;
 import com.portfolio.shared.response.ApiResponseBuilder;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -55,6 +57,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ApiResponse<Void>> handleBusiness(BusinessException ex) {
         return buildResponse(ex.getError(), ex.getDisplayMessage());
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiResponse<Void>> handleAuthentication(AuthenticationException ex) {
+        return buildResponse(ApiError.AUTH_UNAUTHORIZED, "Unauthorized");
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleAccessDenied(AccessDeniedException ex) {
+        return buildResponse(ApiError.FORBIDDEN, "Access denied");
     }
 
     /* ══════════════════════════════════════════════════════════

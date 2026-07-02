@@ -72,3 +72,7 @@ server:
     include-exception: false
   compression:
     enabled: true
+
+app:
+  admin:
+    seed-enabled: false
