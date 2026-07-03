@@ -63,6 +63,14 @@ app:
   auth:
     login-rate-limit: 10
     login-rate-window-seconds: 60
+  contact:
+    rate-limit: 5
+    rate-window-seconds: 3600
+  mail:
+    enabled: ${MAIL_ENABLED:false}
+    from: ${MAIL_FROM:}
+    to: ${MAIL_TO:}
+    subject-prefix: "[Portfolio Contact]"
 
 server:
   port: 8080
