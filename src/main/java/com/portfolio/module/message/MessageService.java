@@ -2,7 +2,7 @@ package com.portfolio.module.message;
 
 import com.portfolio.infrastructure.mail.ContactMailService;
 import com.portfolio.infrastructure.security.ContactRateLimiter;
-import com.portfolio.module.contact.ContactConstants;
+import com.portfolio.module.contact.ContactTypeValidator;
 import com.portfolio.module.contact.domain.ContactFormSettings;
 import com.portfolio.module.contact.domain.ContactFormSettingsRepository;
 import com.portfolio.module.message.domain.ContactMessage;
@@ -41,9 +41,10 @@ public class MessageService {
     @Transactional
     public MessageDto.SubmitResponse submitContactMessage(MessageDto.SubmitRequest request, String clientIp) {
         rateLimiter.check(clientIp);
+        ContactTypeValidator.validateBodyType(request.type());
 
         ContactFormSettings settings = formSettingsRepository
-            .findBySectionTypeAndDeletedFalse(ContactConstants.SECTION_TYPE)
+            .findBySectionTypeAndDeletedFalse(request.type())
             .orElseThrow(() -> new BusinessException(
                 ApiError.OPERATION_NOT_ALLOWED, "Contact form is not configured"));
 
@@ -59,6 +60,7 @@ public class MessageService {
 
         return withAuditor("contact-form", () -> {
             ContactMessage entity = new ContactMessage();
+            entity.setSectionType(request.type());
             entity.setFullName(request.fullName());
             entity.setEmail(request.email());
             entity.setPhone(request.phone());
@@ -72,7 +74,7 @@ public class MessageService {
             ContactMessage saved = messageRepository.save(entity);
 
             try {
-                mailService.sendContactNotification(saved, ContactConstants.SECTION_TYPE);
+                mailService.sendContactNotification(saved, request.type());
             } catch (Exception e) {
                 log.error("Failed to send contact notification for message {}", saved.getId(), e);
             }
@@ -83,7 +85,7 @@ public class MessageService {
 
     /* ── Admin inbox ────────────────────────────────────── */
 
-    public List<MessageDto.MessageResponse> listMessages(String folder) {
+    public List<MessageDto.MessageResponse> listMessages(String folder, Integer type) {
         List<ContactMessage> messages;
         if (!StringUtils.hasText(folder)) {
             messages = messageRepository.findByDeletedFalseOrderByCreatedAtDesc();
@@ -96,6 +98,12 @@ public class MessageService {
                     messageRepository.findByFolderAndDeletedFalseOrderByCreatedAtDesc(folder);
                 default -> messageRepository.findByDeletedFalseOrderByCreatedAtDesc();
             };
+        }
+        if (type != null) {
+            ContactTypeValidator.validateQueryType(type);
+            messages = messages.stream()
+                .filter(message -> type.equals(message.getSectionType()))
+                .toList();
         }
         return messages.stream().map(mapper::toMessageResponse).toList();
     }

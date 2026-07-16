@@ -38,7 +38,7 @@ public class EducationalService {
     public EducationalDto.PublicAggregateResponse getPublicAggregate(Integer type) {
         EducationalTypeValidator.validateQueryType(type);
         return new EducationalDto.PublicAggregateResponse(
-            EducationalConstants.SECTION_TYPE,
+            type,
             getSection(type),
             highlightRepository.findBySectionTypeAndIsActiveTrueAndDeletedFalseOrderBySortOrderAsc(type)
                 .stream().map(mapper::toHighlightResponse).toList(),

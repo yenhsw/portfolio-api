@@ -29,7 +29,7 @@ public class ExperienceService {
     public ExperienceDto.PublicAggregateResponse getPublicAggregate(Integer type) {
         ExperienceTypeValidator.validateQueryType(type);
         return new ExperienceDto.PublicAggregateResponse(
-            ExperienceConstants.SECTION_TYPE,
+            type,
             getSection(type),
             workItemRepository.findBySectionTypeAndIsActiveTrueAndDeletedFalseOrderBySortOrderAsc(type)
                 .stream().map(mapper::toWorkExperiencePublicResponse).toList()

@@ -11,6 +11,7 @@ public class MessageMapper {
     public MessageDto.MessageResponse toMessageResponse(ContactMessage entity) {
         return new MessageDto.MessageResponse(
             entity.getId().toString(),
+            entity.getSectionType(),
             entity.getFullName(),
             entity.getEmail(),
             entity.getPhone(),

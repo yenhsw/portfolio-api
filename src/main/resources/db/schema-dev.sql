@@ -68,5 +68,13 @@ CREATE INDEX IF NOT EXISTS idx_contact_map_configs_type ON contact_map_configs(s
 CREATE INDEX IF NOT EXISTS idx_contact_cta_configs_type ON contact_cta_configs(section_type);
 CREATE INDEX IF NOT EXISTS idx_contact_form_settings_type ON contact_form_settings(section_type);
 CREATE INDEX IF NOT EXISTS idx_contact_mail_receive_configs_type ON contact_mail_receive_configs(section_type);
+
+-- contact_messages.section_type: migrate existing rows before NOT NULL constraint
+ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS section_type INTEGER;
+UPDATE contact_messages SET section_type = 1 WHERE section_type IS NULL;
+ALTER TABLE contact_messages ALTER COLUMN section_type SET DEFAULT 1;
+ALTER TABLE contact_messages ALTER COLUMN section_type SET NOT NULL;
+
 CREATE INDEX IF NOT EXISTS idx_contact_messages_folder ON contact_messages(folder);
 CREATE INDEX IF NOT EXISTS idx_contact_messages_created_at ON contact_messages(created_at);
+CREATE INDEX IF NOT EXISTS idx_contact_messages_section_type ON contact_messages(section_type);

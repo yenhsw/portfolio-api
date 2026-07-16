@@ -28,7 +28,7 @@ import java.util.UUID;
 @RequestMapping("/api/admin/educational")
 @RequiredArgsConstructor
 @Validated
-@Tag(name = "Educational Admin", description = "Quản lý section Educational (type = 1) — cần Bearer JWT ADMIN")
+@Tag(name = "Educational Admin", description = "Quản lý section Educational theo type — cần Bearer JWT ADMIN")
 public class EducationalAdminController {
 
     private final EducationalService educationalService;

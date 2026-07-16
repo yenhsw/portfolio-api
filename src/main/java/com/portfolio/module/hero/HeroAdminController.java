@@ -28,7 +28,7 @@ import java.util.UUID;
 @RequestMapping("/api/admin/hero")
 @RequiredArgsConstructor
 @Validated
-@Tag(name = "Hero Admin", description = "Quản lý section Hero (type = 1) — cần Bearer JWT ADMIN")
+@Tag(name = "Hero Admin", description = "Quản lý section Hero theo type — cần Bearer JWT ADMIN")
 public class HeroAdminController {
 
     private final HeroService heroService;

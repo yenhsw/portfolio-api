@@ -41,7 +41,7 @@ public class ContactService {
     public ContactDto.PublicAggregateResponse getPublicAggregate(Integer type) {
         ContactTypeValidator.validateQueryType(type);
         return new ContactDto.PublicAggregateResponse(
-            ContactConstants.SECTION_TYPE,
+            type,
             getSection(type),
             infoRepository.findBySectionTypeAndIsActiveTrueAndDeletedFalseOrderBySortOrderAsc(type)
                 .stream().map(mapper::toInfoPublicResponse).toList(),

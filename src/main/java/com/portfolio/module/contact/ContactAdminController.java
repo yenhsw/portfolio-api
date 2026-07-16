@@ -28,7 +28,7 @@ import java.util.UUID;
 @RequestMapping("/api/admin/contact")
 @RequiredArgsConstructor
 @Validated
-@Tag(name = "Contact Admin", description = "Quản lý section Contact (type = 1) — cần Bearer JWT ADMIN")
+@Tag(name = "Contact Admin", description = "Quản lý section Contact theo type — cần Bearer JWT ADMIN")
 public class ContactAdminController {
 
     private final ContactService contactService;

@@ -13,6 +13,7 @@ public final class MessageDto {
     private MessageDto() {}
 
     public record SubmitRequest(
+        @NotNull Integer type,
         @NotBlank @Size(min = 2, max = 100) String fullName,
         @NotBlank @Email String email,
         @Size(max = 20) String phone,
@@ -24,6 +25,7 @@ public final class MessageDto {
 
     public record MessageResponse(
         String id,
+        Integer type,
         String fullName,
         String email,
         String phone,

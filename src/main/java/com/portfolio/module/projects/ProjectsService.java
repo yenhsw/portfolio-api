@@ -34,7 +34,7 @@ public class ProjectsService {
     public ProjectsDto.PublicAggregateResponse getPublicAggregate(Integer type) {
         ProjectsTypeValidator.validateQueryType(type);
         return new ProjectsDto.PublicAggregateResponse(
-            ProjectsConstants.SECTION_TYPE,
+            type,
             getSection(type),
             filterRepository.findBySectionTypeAndIsActiveTrueAndDeletedFalseOrderBySortOrderAsc(type)
                 .stream().map(mapper::toFilterPublicResponse).toList(),

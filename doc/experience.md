@@ -6,301 +6,242 @@ Tài liệu module **Career Journey (Experience)** cho **portfolio-api**, đồn
 |------------|---------|
 | Module | `com.portfolio.module.experience` |
 | Anchor Home | `#experience` |
-| Section type | **`1`** (Experience) |
+| Section type mặc định | **`1`** |
 | Base admin | `/api/admin/experience/*` |
 | Base public | `/api/public/experience?type=1` |
 | Auth admin | Bearer JWT + role `ADMIN` |
 | Auth public | Không cần token |
 
-> **Phân biệt section:** Hero `/api/admin/hero`, Educational `/api/admin/educational`, Experience `/api/admin/experience`. Cả ba đều `type: 1`.
+> **Phân biệt:** Educational (`#career`) = học tập; Experience (`#experience`) = kinh nghiệm làm việc.
 
 ---
 
 ## Mục lục
 
 1. [Tổng quan](#1-tổng-quan)
-2. [Các bước triển khai](#2-các-bước-triển-khai)
-3. [Cấu trúc file & vai trò](#3-cấu-trúc-file--vai-trò)
-4. [Database (Code-first)](#4-database-code-first)
-5. [Quy tắc `type`](#5-quy-tắc-type)
-6. [Phân quyền API](#6-phân-quyền-api)
-7. [Danh sách endpoint](#7-danh-sách-endpoint)
-8. [Chi tiết request/response](#8-chi-tiết-requestresponse)
-9. [Seed data mặc định](#9-seed-data-mặc-định)
-10. [Cách test](#10-cách-test)
-11. [Tích hợp Frontend](#11-tích-hợp-frontend)
+2. [Quy ước chung](#2-quy-ước-chung)
+3. [Shared DTO types](#3-shared-dto-types)
+4. [Chi tiết từng API — Public](#4-chi-tiết-từng-api--public)
+5. [Chi tiết từng API — Admin Section](#5-chi-tiết-từng-api--admin-section)
+6. [Chi tiết từng API — Admin Experiences](#6-chi-tiết-từng-api--admin-experiences)
+7. [Seed data](#7-seed-data)
+8. [Cách test](#8-cách-test)
+9. [Tích hợp Frontend](#9-tích-hợp-frontend)
+10. [Mã lỗi chung](#10-mã-lỗi-chung)
+11. [Phụ lục — Tất cả response mẫu](#11-phụ-lục--tất-cả-response-mẫu)
 
 ---
 
 ## 1. Tổng quan
 
-Section Career Journey gồm **2 nhóm dữ liệu**:
-
 ```
-EXPERIENCE SECTION (type = 1, path /api/admin/experience)
+EXPERIENCE SECTION (type = 1)
 ├── 0. Cấu hình Section       → sectionTag, title, subtitle (singleton)
 └── 1. Kinh nghiệm làm việc   → WorkExperience[] (collection, nested JSON)
 ```
 
-**Public aggregate** (`GET /api/public/experience?type=1`) trả 1 response gộp section + experiences — FE Home `#experience` chỉ cần 1 request.
-
-**Khác Educational (`#career`):** đây là timeline **công việc**, có card expand (technologies, responsibilities, projects, achievements).
+Nested JSON fields: `technologies`, `responsibilities`, `projects`, `achievements` (lưu JSONB).
 
 ---
 
-## 2. Các bước triển khai
+## 2. Quy ước chung
 
-### Bước 1 — Thiết kế JPA Entity (Code-first)
+| Rule | Mô tả |
+|------|-------|
+| `type` | Query/body: bắt buộc, integer ≥ 1 |
+| `isActive` | Form Add/Edit không gửi — dùng `PATCH .../status` |
+| Public | Chỉ trả experiences active; **không trả** `isActive` |
+| Create | `isActive` mặc định `true` |
+| Delete | Soft delete, khớp `id` + `type` |
 
-| Entity | Bảng | Loại |
-|--------|------|------|
-| `ExperienceSectionConfig` | `experience_section_configs` | Singleton (unique `section_type`) |
-| `ExperienceWorkItem` | `experience_work_items` | Collection |
+### Response envelope
 
-Nested fields lưu JSONB: `technologies`, `responsibilities`, `projects`, `achievements`.
+Mọi endpoint trả về `ApiResponse<T>` — xem [`doc/auth.md` §2](auth.md#2-response-envelope-chung).
 
-### Bước 2 — Repository + DTO + Mapper
-
-- `ExperienceDto` — request/response khớp FE `career-journey.model.ts`
-- `ExperienceMapper` — map Entity ↔ DTO, public response **không có** `isActive`
-
-### Bước 3 — Service layer
-
-- `ExperienceService` — CRUD + upsert singleton + public aggregate
-- `ExperienceTypeValidator` — validate `type = 1`
-
-### Bước 4 — Controllers
-
-- `ExperienceAdminController` — `/api/admin/experience/**`
-- `ExperiencePublicController` — `/api/public/experience`
-
-### Bước 5 — Seed data
-
-- `ExperienceDataSeeder` — `@Order(40)`, 4 work experiences từ mock FE
+> **Response mẫu đầy đủ:** [Phụ lục §11](#11-phụ-lục--tất-cả-response-mẫu).
 
 ---
 
-## 3. Cấu trúc file & vai trò
+## 3. Shared DTO types
 
-```
-src/main/java/com/portfolio/module/experience/
-├── ExperienceConstants.java
-├── ExperienceTypeValidator.java
-├── ExperienceService.java
-├── ExperienceAdminController.java
-├── ExperiencePublicController.java
-├── ExperienceDataSeeder.java
-├── domain/
-│   ├── ExperienceSectionConfig.java
-│   ├── ExperienceWorkItem.java       ← nested JSON types
-│   └── *Repository.java
-└── dto/
-    ├── ExperienceDto.java
-    └── ExperienceMapper.java
-```
+### `SectionConfigResponse` / `SectionConfigRequest`
 
----
+| Field | Type | Bắt buộc (request) | Validation | Mô tả |
+|-------|------|:------------------:|------------|-------|
+| `type` | `int` / `Integer` | ✅ | `@NotNull`, ≥ 1 | Mã section |
+| `sectionTag` | `string` | ✅ | `@NotBlank` | Tag, vd `"My Story"` |
+| `titleAccent` | `string` | ✅ | `@NotBlank` | Accent, vd `"CAREER"` |
+| `titleText` | `string` | ✅ | `@NotBlank` | Text, vd `"JOURNEY"` |
+| `subtitle` | `string` | ✅ | `@NotBlank` | Mô tả section |
 
-## 4. Database (Code-first)
+### Nested DTOs
 
-### `experience_section_configs` (singleton)
+**`WorkTechnologyDto`**
 
-| Column | Type | Mô tả |
-|--------|------|-------|
-| `section_type` | INT UNIQUE | Luôn `1` |
-| `section_tag` | VARCHAR(100) | Tag section |
-| `title_accent` | VARCHAR(100) | Accent tiêu đề |
-| `title_text` | VARCHAR(100) | Text tiêu đề |
-| `subtitle` | TEXT | Mô tả section |
+| Field | Bắt buộc | Validation | Mô tả |
+|-------|:--------:|------------|-------|
+| `name` | ✅ | `@NotBlank` | Tên công nghệ, vd `"Angular"` |
+| `icon` | ❌ | — | Icon/text ngắn, vd `"A"` |
 
-### `experience_work_items` (collection)
+**`WorkResponsibilityDto`**
 
-| Column | Type | Mô tả |
-|--------|------|-------|
-| `section_type` | INT | `1` |
-| `position` | VARCHAR(100) | Chức danh |
-| `position_icon` | VARCHAR(20) | Icon chức danh |
-| `company` | VARCHAR(100) | Công ty |
-| `period` | VARCHAR(50) | Thời gian |
-| `location` | VARCHAR(100) | Địa điểm |
-| `description` | TEXT | Mô tả ngắn |
-| `technologies` | JSONB | `[{ name, icon }]` |
-| `responsibilities` | JSONB | `[{ text, icon }]` |
-| `projects` | JSONB | `[{ name, icon }]` |
-| `achievements` | JSONB | `[{ value, suffix, label, icon }]` |
-| `sort_order` | INT | Thứ tự |
-| `is_active` | BOOLEAN | Active/Inactive |
+| Field | Bắt buộc | Validation | Mô tả |
+|-------|:--------:|------------|-------|
+| `text` | ✅ | `@NotBlank`, `@Size(max=300)` | Nội dung trách nhiệm |
+| `icon` | ❌ | — | Icon, vd `"API"` |
 
----
+**`WorkProjectDto`**
 
-## 5. Quy tắc `type`
+| Field | Bắt buộc | Validation | Mô tả |
+|-------|:--------:|------------|-------|
+| `name` | ✅ | `@NotBlank` | Tên dự án nội bộ |
+| `icon` | ❌ | — | Icon, vd `"🏥"` |
 
-| HTTP Method | Cách truyền | Ví dụ |
-|-------------|-------------|-------|
-| GET | Query `?type=1` | `GET /api/public/experience?type=1` |
-| POST / PUT / PATCH | Body `"type": 1` | `POST /api/admin/experience/experiences` |
-| DELETE | Query `?type=1` | `DELETE /api/admin/experience/experiences/{id}?type=1` |
+**`WorkAchievementDto`**
 
-**Lưu ý FE:** Form Add/Edit gửi PUT **không có** `isActive` — đổi trạng thái qua `PATCH .../status`.
+| Field | Bắt buộc | Validation | Mô tả |
+|-------|:--------:|------------|-------|
+| `value` | ✅ | `@NotNull`, `@Min(0)` | Số liệu, vd `50` |
+| `suffix` | ❌ | — | Hậu tố, vd `"+"` |
+| `label` | ✅ | `@NotBlank` | Nhãn, vd `"REST APIs"` |
+| `icon` | ❌ | — | Icon |
 
----
+### `WorkExperiencePublicResponse`
 
-## 6. Phân quyền API
+| Field | Type | Mô tả |
+|-------|------|-------|
+| `id` | `string` (UUID) | ID kinh nghiệm |
+| `type` | `int` | Mã section |
+| `position` | `string` | Chức danh, vd `"Software Engineer"` |
+| `positionIcon` | `string` | Icon chức danh, vd `"💻"` |
+| `company` | `string` | Tên công ty |
+| `period` | `string` | Thời gian, vd `"2025 - Present"` |
+| `location` | `string` | Địa điểm |
+| `description` | `string` | Mô tả ngắn |
+| `technologies` | `WorkTechnologyDto[]` | Công nghệ sử dụng (max 30) |
+| `responsibilities` | `WorkResponsibilityDto[]` | Trách nhiệm (max 20) |
+| `projects` | `WorkProjectDto[]` | Dự án liên quan (max 15) |
+| `achievements` | `WorkAchievementDto[]` | Thành tựu (max 10) |
+| `sortOrder` | `int` | Thứ tự hiển thị |
 
-| Endpoint | Auth | Role |
-|----------|------|------|
-| `GET /api/public/experience?type=1` | ❌ Public | — |
-| `/api/admin/experience/**` | ✅ JWT | ADMIN |
+### `WorkExperienceResponse` (admin)
 
----
+= `WorkExperiencePublicResponse` + `isActive` (`boolean`)
 
-## 7. Danh sách endpoint
+### `WorkExperienceCreateRequest` / `WorkExperienceUpdateRequest`
 
-### Public
+| Field | Bắt buộc | Validation | Mô tả |
+|-------|:--------:|------------|-------|
+| `type` | ✅ | `@NotNull`, ≥ 1 | Mã section |
+| `position` | ✅ | `@NotBlank`, `@Size(2..100)` | Chức danh |
+| `positionIcon` | ✅ | `@NotBlank` | Icon |
+| `company` | ✅ | `@NotBlank`, `@Size(2..100)` | Công ty |
+| `period` | ✅ | `@NotBlank`, `@Size(2..50)` | Thời gian |
+| `location` | ✅ | `@NotBlank`, `@Size(max=100)` | Địa điểm |
+| `description` | ✅ | `@NotBlank`, `@Size(max=1000)` | Mô tả |
+| `technologies` | ✅ | `@NotNull`, `@Size(max=30)`, each `@Valid` | Công nghệ |
+| `responsibilities` | ✅ | `@NotNull`, `@Size(max=20)`, each `@Valid` | Trách nhiệm |
+| `projects` | ✅ | `@NotNull`, `@Size(max=15)`, each `@Valid` | Dự án |
+| `achievements` | ✅ | `@NotNull`, `@Size(max=10)`, each `@Valid` | Thành tựu |
+| `sortOrder` | ✅ | `@NotNull`, `@Min(1)` | Thứ tự |
 
-| Method | Endpoint | Mô tả |
-|--------|----------|-------|
-| GET | `/api/public/experience?type=1` | Aggregate public (chỉ active, không trả `isActive`) |
+### `StatusRequest`
 
-### Admin — Section config
+| Field | Bắt buộc | Mô tả |
+|-------|:--------:|-------|
+| `type` | ✅ | Mã section |
+| `isActive` | ✅ | Trạng thái mới |
 
-| Method | Endpoint | Mô tả |
-|--------|----------|-------|
-| GET | `/api/admin/experience/section?type=1` | Đọc config |
-| PUT | `/api/admin/experience/section` | Cập nhật config |
+### `PublicAggregateResponse`
 
-### Admin — Work experiences
-
-| Method | Endpoint | Mô tả |
-|--------|----------|-------|
-| GET | `/api/admin/experience/experiences?type=1` | Danh sách (admin thấy cả inactive) |
-| POST | `/api/admin/experience/experiences` | Tạo mới |
-| PUT | `/api/admin/experience/experiences/{id}` | Cập nhật |
-| DELETE | `/api/admin/experience/experiences/{id}?type=1` | Soft delete |
-| PATCH | `/api/admin/experience/experiences/{id}/status` | Bật/tắt `isActive` |
-
----
-
-## 8. Chi tiết request/response
-
-### Public aggregate — `GET /api/public/experience?type=1`
-
-```json
-{
-  "success": true,
-  "data": {
-    "type": 1,
-    "section": {
-      "type": 1,
-      "sectionTag": "My Story",
-      "titleAccent": "CAREER",
-      "titleText": "JOURNEY",
-      "subtitle": "My Professional Experience..."
-    },
-    "experiences": [
-      {
-        "id": "uuid",
-        "type": 1,
-        "position": "Software Engineer",
-        "positionIcon": "💻",
-        "company": "DTMED",
-        "period": "2025 - Present",
-        "location": "Ho Chi Minh City",
-        "description": "...",
-        "technologies": [{ "name": "Angular", "icon": "A" }],
-        "responsibilities": [{ "text": "Phát triển RESTful API...", "icon": "API" }],
-        "projects": [{ "name": "Hospital Information System", "icon": "🏥" }],
-        "achievements": [{ "value": 50, "suffix": "+", "label": "REST APIs", "icon": "🔗" }],
-        "sortOrder": 1
-      }
-    ]
-  }
-}
-```
-
-> Public: **không trả field `isActive`**.
-
-### POST experience — `POST /api/admin/experience/experiences`
-
-```json
-{
-  "type": 1,
-  "position": "Software Engineer",
-  "positionIcon": "💻",
-  "company": "DTMED",
-  "period": "2025 - Present",
-  "location": "Ho Chi Minh City",
-  "description": "...",
-  "technologies": [{ "name": "Angular", "icon": "A" }],
-  "responsibilities": [{ "text": "Phát triển RESTful API...", "icon": "API" }],
-  "projects": [{ "name": "Hospital Information System", "icon": "🏥" }],
-  "achievements": [{ "value": 50, "suffix": "+", "label": "REST APIs", "icon": "🔗" }],
-  "sortOrder": 1
-}
-```
-
-### PATCH status — `PATCH /api/admin/experience/experiences/{id}/status`
-
-```json
-{
-  "type": 1,
-  "isActive": false
-}
-```
-
-### Validation
-
-| Field | Rule |
-|-------|------|
-| `position` | 2–100 ký tự |
-| `company` | 2–100 ký tự |
-| `period` | 2–50 ký tự |
-| `location` | max 100 ký tự |
-| `description` | max 1000 ký tự |
-| `technologies` | max 30 items |
-| `responsibilities` | max 20 items, text max 300 ký tự |
-| `projects` | max 15 items |
-| `achievements` | max 10 items, `value` ≥ 0 |
-| `sortOrder` | integer ≥ 1 |
+| Field | Type | Mô tả |
+|-------|------|-------|
+| `type` | `int` | Mã section |
+| `section` | `SectionConfigResponse` | Cấu hình |
+| `experiences` | `WorkExperiencePublicResponse[]` | Chỉ active, sort `sortOrder` ASC |
 
 ---
 
-## 9. Seed data mặc định
+## 4. Chi tiết từng API — Public
 
-`ExperienceDataSeeder` (`@Order(40)`) — nếu chưa có data:
+> **Response mẫu:** [§11.1](#111-get-apipublicexperience)
 
-- 1 section config
-- 4 work experiences (DTMED, Tech Solutions, Digital Agency, Startup XYZ)
+### `GET /api/public/experience`
 
-Dữ liệu khớp `MOCK_WORK_EXPERIENCES` trong `career-journey.model.ts`.
+| | |
+|---|---|
+| **Auth** | Không cần |
+| **Query** | `type` (bắt buộc, ≥ 1) |
+| **Response** | `PublicAggregateResponse` |
+| **HTTP success** | `200` |
+
+| HTTP | Enum | Khi nào |
+|------|------|---------|
+| `400` | `BAD_REQUEST` | Thiếu/sai `type` |
+| `404` | `NOT_FOUND` | Không có section cho `type` |
 
 ---
 
-## 10. Cách test
+## 5. Chi tiết từng API — Admin Section
 
-### Public
+> Admin yêu cầu `Authorization: Bearer {token}` + role `ADMIN`.
+
+> **Response mẫu:** [§11.2](#112-section-admin)
+
+### `GET /api/admin/experience/section`
+
+| Query | `type` (bắt buộc) |
+| Response | `SectionConfigResponse` |
+| Lỗi `404` | `"ExperienceSectionConfig with type [X] not found"` |
+
+### `PUT /api/admin/experience/section`
+
+| Body | `SectionConfigRequest` |
+| Response | `SectionConfigResponse` (upsert) |
+| Lỗi `422` | Validation body |
+
+---
+
+## 6. Chi tiết từng API — Admin Experiences
+
+Base: `/api/admin/experience/experiences`
+
+> **Response mẫu:** [§11.3](#113-experiences-crud)
+
+| Method | Path | Body | Response | HTTP |
+|--------|------|------|----------|------|
+| `GET` | `?type=` | — | `WorkExperienceResponse[]` | `200` |
+| `POST` | `/` | `WorkExperienceCreateRequest` | `WorkExperienceResponse` | `201` |
+| `PUT` | `/{id}` | `WorkExperienceUpdateRequest` | `WorkExperienceResponse` | `200` |
+| `DELETE` | `/{id}?type=` | — | message only | `200` |
+| `PATCH` | `/{id}/status` | `StatusRequest` | `WorkExperienceResponse` | `200` |
+
+| HTTP | Enum | Khi nào |
+|------|------|---------|
+| `404` | `NOT_FOUND` | `"ExperienceWorkItem with id [uuid] not found"` |
+| `422` | `VALIDATION_FAILED` | Nested JSON invalid (technologies, responsibilities...) |
+| `401` / `403` | | JWT / role ADMIN |
+
+---
+
+## 7. Seed data
+
+`ExperienceDataSeeder` (`@Order(40)`): 1 section, 4 work experiences.
+
+---
+
+## 8. Cách test
 
 ```bash
 curl "http://localhost:8080/api/public/experience?type=1"
-```
-
-### Admin
-
-```bash
-TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"admin@yenhs.dev","password":"Admin@123456"}' \
-  | jq -r '.data.accessToken')
 
 curl "http://localhost:8080/api/admin/experience/experiences?type=1" \
-  -H "Authorization: Bearer $TOKEN"
+  -H "Authorization: Bearer <token>"
 ```
-
-Swagger: **Experience Admin** / **Experience Public**
 
 ---
 
-## 11. Tích hợp Frontend
+## 9. Tích hợp Frontend
 
 | FE constant | Backend endpoint |
 |-------------|-----------------|
@@ -308,27 +249,228 @@ Swagger: **Experience Admin** / **Experience Public**
 | `EXPERIENCE_SECTION` | `GET/PUT /api/admin/experience/section` |
 | `EXPERIENCE_EXPERIENCES` | CRUD `/api/admin/experience/experiences` |
 
-FE files:
+---
+
+## 10. Mã lỗi chung
+
+| Enum `error` | HTTP | Khi nào |
+|--------------|------|---------|
+| `BAD_REQUEST` | 400 | Thiếu/sai `type`, JSON malformed |
+| `AUTH_UNAUTHORIZED` | 401 | Admin thiếu JWT |
+| `FORBIDDEN` | 403 | Không có role ADMIN |
+| `NOT_FOUND` | 404 | Section/experience không tồn tại |
+| `VALIDATION_FAILED` | 422 | Body/nested DTO validation thất bại |
+
+---
+
+## 11. Phụ lục — Tất cả response mẫu
+
+### 11.1 `GET /api/public/experience`
+
+#### `200` — Thành công
+
+```json
+{
+  "success": true,
+  "message": "Success",
+  "data": {
+    "type": 1,
+    "section": {
+      "type": 1,
+      "sectionTag": "My Story",
+      "titleAccent": "CAREER",
+      "titleText": "JOURNEY",
+      "subtitle": "My Professional Experience - Building impactful solutions and growing as a Software Engineer."
+    },
+    "experiences": [
+      {
+        "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "type": 1,
+        "position": "Software Engineer",
+        "positionIcon": "💻",
+        "company": "DTMED",
+        "period": "2025 - Present",
+        "location": "Ho Chi Minh City",
+        "description": "Phát triển và bảo trì hệ thống thông tin bệnh viện, xây dựng RESTful APIs và giao diện người dùng hiện đại.",
+        "technologies": [
+          { "name": "Angular", "icon": "A" },
+          { "name": "Spring Boot", "icon": "SB" },
+          { "name": "PostgreSQL", "icon": "PG" }
+        ],
+        "responsibilities": [
+          { "text": "Phát triển RESTful API với Spring Boot", "icon": "API" }
+        ],
+        "projects": [
+          { "name": "Hospital Information System", "icon": "🏥" }
+        ],
+        "achievements": [
+          { "value": 50, "suffix": "+", "label": "REST APIs", "icon": "🔗" }
+        ],
+        "sortOrder": 1
+      }
+    ]
+  },
+  "timestamp": "2026-07-16T04:00:00Z"
+}
 ```
-portfolio-fe/src/app/features/admin/models/career-journey.model.ts
-portfolio-fe/src/app/features/admin/store/career-journey.store.ts
-portfolio-fe/doc/experience.md
+
+> Public **không** trả `isActive`.
+
+#### `400` — Thiếu query `type`
+
+```json
+{
+  "success": false,
+  "message": "Required parameter 'type' is missing",
+  "error": "BAD_REQUEST",
+  "timestamp": "2026-07-16T04:00:01Z"
+}
+```
+
+#### `404` — Section không tồn tại
+
+```json
+{
+  "success": false,
+  "message": "ExperienceSectionConfig with type [2] not found",
+  "error": "NOT_FOUND",
+  "timestamp": "2026-07-16T04:00:02Z"
+}
 ```
 
 ---
 
-## Checklist Backend Experience
+### 11.2 Section Admin
 
-- [x] `GET /api/public/experience?type=1` — aggregate public
-- [x] Singleton GET/PUT: section config
-- [x] CRUD experiences + PATCH status
-- [x] Nested JSON: technologies, responsibilities, projects, achievements
-- [x] Public response không trả `isActive`
-- [x] Response luôn có field `type`
-- [x] Validate `type = 1`
-- [x] Seed data mặc định
-- [x] Phân quyền JWT ADMIN cho `/api/admin/experience/**`
+#### `GET /api/admin/experience/section?type=1` — `200`
+
+```json
+{
+  "success": true,
+  "message": "Success",
+  "data": {
+    "type": 1,
+    "sectionTag": "My Story",
+    "titleAccent": "CAREER",
+    "titleText": "JOURNEY",
+    "subtitle": "My Professional Experience - Building impactful solutions and growing as a Software Engineer."
+  },
+  "timestamp": "2026-07-16T04:05:00Z"
+}
+```
+
+#### `PUT /api/admin/experience/section` — `200`
+
+Request/response cùng shape `SectionConfigRequest` / `SectionConfigResponse`.
+
+#### `422` — Validation
+
+```json
+{
+  "success": false,
+  "message": "Validation failed for 1 field(s)",
+  "data": { "sectionTag": "must not be blank" },
+  "error": "VALIDATION_FAILED",
+  "timestamp": "2026-07-16T04:05:01Z"
+}
+```
 
 ---
 
-*Cập nhật: 2026-07-03 — Phase Experience API hoàn thành*
+### 11.3 Experiences CRUD
+
+#### `GET /api/admin/experience/experiences?type=1` — `200`
+
+```json
+{
+  "success": true,
+  "message": "Success",
+  "data": [
+    {
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "type": 1,
+      "position": "Software Engineer",
+      "positionIcon": "💻",
+      "company": "DTMED",
+      "period": "2025 - Present",
+      "location": "Ho Chi Minh City",
+      "description": "Phát triển và bảo trì hệ thống thông tin bệnh viện...",
+      "technologies": [{ "name": "Angular", "icon": "A" }],
+      "responsibilities": [{ "text": "Phát triển RESTful API với Spring Boot", "icon": "API" }],
+      "projects": [{ "name": "Hospital Information System", "icon": "🏥" }],
+      "achievements": [{ "value": 50, "suffix": "+", "label": "REST APIs", "icon": "🔗" }],
+      "sortOrder": 1,
+      "isActive": true
+    }
+  ],
+  "timestamp": "2026-07-16T04:10:00Z"
+}
+```
+
+#### `POST /api/admin/experience/experiences` — `201`
+
+**Request:** `WorkExperienceCreateRequest` (full nested arrays).
+
+**Response:** `WorkExperienceResponse` với `isActive: true`.
+
+#### `PUT /api/admin/experience/experiences/{id}` — `200`
+
+Response: object đã cập nhật.
+
+#### `DELETE /api/admin/experience/experiences/{id}?type=1` — `200`
+
+```json
+{
+  "success": true,
+  "message": "Đã xóa kinh nghiệm làm việc",
+  "timestamp": "2026-07-16T04:10:01Z"
+}
+```
+
+#### `PATCH /api/admin/experience/experiences/{id}/status` — `200`
+
+**Request:** `{ "type": 1, "isActive": false }`
+
+**Response:** `WorkExperienceResponse` với `isActive` đã cập nhật.
+
+#### Lỗi
+
+```json
+{
+  "success": false,
+  "message": "ExperienceWorkItem with id [00000000-0000-0000-0000-000000000000] not found",
+  "error": "NOT_FOUND",
+  "timestamp": "2026-07-16T04:10:02Z"
+}
+```
+
+---
+
+### 11.4 Lỗi chung Admin
+
+```json
+{
+  "success": false,
+  "message": "Unauthorized",
+  "error": "AUTH_UNAUTHORIZED",
+  "timestamp": "2026-07-16T04:30:00Z"
+}
+```
+
+---
+
+### Mục đích từng field
+
+| Field | Mục đích / Dùng để làm gì |
+|-------|---------------------------|
+| `data.section.*` | Tiêu đề section Career Journey trên Home |
+| `data.experiences[].position` | Chức danh trên timeline card |
+| `data.experiences[].technologies[]` | Badge/stack trong panel expand |
+| `data.experiences[].responsibilities[]` | List trách nhiệm khi expand |
+| `data.experiences[].projects[]` | Dự án liên quan |
+| `data.experiences[].achievements[]` | Số liệu count-up |
+| `data[].isActive` (admin) | Toggle publish; PATCH `/status` |
+
+---
+
+*Cập nhật: 2026-07-16 — Bổ sung đầy đủ response mẫu (success + error)*

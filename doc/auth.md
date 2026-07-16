@@ -7,6 +7,7 @@ Tài liệu mô tả module xác thực Admin cho **portfolio-api**, đồng b�
 | Module | `com.portfolio.module.auth` |
 | Bảo mật | Spring Security + JWT (stateless) |
 | Role hiện tại | `ADMIN` (duy nhất) |
+| Base path | `/api/auth` |
 | Swagger | `http://localhost:8080/swagger-ui.html` → nhóm **Auth** |
 
 ---
@@ -14,11 +15,11 @@ Tài liệu mô tả module xác thực Admin cho **portfolio-api**, đồng b�
 ## Mục lục
 
 1. [Tổng quan](#1-tổng-quan)
-2. [Các bước triển khai](#2-các-bước-triển-khai)
-3. [Cấu trúc file & vai trò từng file](#3-cấu-trúc-file--vai-trò-từng-file)
-4. [Thiết kế database (Code-first)](#4-thiết-kế-database-code-first)
+2. [Response envelope chung](#2-response-envelope-chung)
+3. [Cấu trúc file](#3-cấu-trúc-file)
+4. [Database](#4-database)
 5. [Cấu hình application](#5-cấu-hình-application)
-6. [API Auth — chi tiết endpoint](#6-api-auth--chi-tiết-endpoint)
+6. [Chi tiết từng API](#6-chi-tiết-từng-api)
 7. [Phân quyền toàn hệ thống](#7-phân-quyền-toàn-hệ-thống)
 8. [Luồng xác thực JWT](#8-luồng-xác-thực-jwt)
 9. [Mã lỗi & HTTP status](#9-mã-lỗi--http-status)
@@ -26,6 +27,7 @@ Tài liệu mô tả module xác thực Admin cho **portfolio-api**, đồng b�
 11. [Cách test](#11-cách-test)
 12. [Tích hợp Frontend](#12-tích-hợp-frontend)
 13. [Checklist production](#13-checklist-production)
+14. [Phụ lục — Tất cả response mẫu](#14-phụ-lục--tất-cả-response-mẫu)
 
 ---
 
@@ -66,222 +68,137 @@ Portfolio API chia thành **3 vùng truy cập**:
 
 ---
 
-## 2. Các bước triển khai
+## 2. Response envelope chung
 
-### Bước 1 — Thêm dependencies (`pom.xml`)
+Mọi endpoint trả về `ApiResponse<T>`:
 
-| Dependency | Mục đích |
-|------------|----------|
-| `spring-boot-starter-security` | Filter chain, phân quyền HTTP |
-| `jjwt-api`, `jjwt-impl`, `jjwt-jackson` (0.12.6) | Tạo / verify JWT |
-| `spring-security-test` | Test security (scope test) |
+| Field | Type | Mô tả |
+|-------|------|-------|
+| `success` | `boolean` | `true` khi thành công, `false` khi lỗi |
+| `message` | `string` \| `null` | Thông báo cho người dùng. Bỏ qua khi `null` |
+| `data` | `T` \| `null` | Payload chính. Bỏ qua khi `null` |
+| `timestamp` | `string` (ISO-8601) | Thời điểm server tạo response |
+| `error` | `string` \| `null` | Tên enum `ApiError` khi lỗi, vd `"AUTH_UNAUTHORIZED"`, `"VALIDATION_FAILED"`. Bỏ qua khi `null` |
 
-### Bước 2 — Thiết kế database bằng JPA Entity (Code-first)
+> **Lưu ý:** `error` serialize dạng **string** (tên enum), không phải object `{ code, message }`. Chi tiết mã HTTP ↔ enum xem [§9](#9-mã-lỗi--http-status).
 
-- Tạo entity `AdminUser` → bảng `admin_users`
-- Tạo entity `RefreshToken` → bảng `refresh_tokens`
-- Hibernate `ddl-auto: update` tự tạo/cập nhật bảng khi app khởi động
-- Index bổ sung trong `src/main/resources/db/schema-dev.sql`
-
-### Bước 3 — Infrastructure Security
-
-- `JwtService` — ký và parse JWT (HS256)
-- `JwtAuthenticationFilter` — đọc header `Authorization: Bearer ...` mỗi request
-- `AdminUserDetailsService` + `AdminUserPrincipal` — tích hợp Spring Security
-- `LoginRateLimiter` — giới hạn số lần login theo IP
-
-### Bước 4 — Module Auth (Controller / Service / DTO)
-
-- `AuthController` — 4 endpoint REST
-- `AuthService` — logic login, logout, refresh, me
-- `AuthDto` — request/response wrapper
-
-### Bước 5 — Cấu hình Security
-
-- `SecurityConfig` — khai báo route public vs admin, CORS, stateless session
-- `AdminUserSeeder` — tự tạo admin lần đầu (dev)
-- `JwtProperties`, `AdminSeedProperties` — đọc config từ YAML
-
-### Bước 6 — Cập nhật shared layer
-
-- `ApiError` — thêm `AUTH_UNAUTHORIZED`, `RATE_LIMIT`
-- `GlobalExceptionHandler` — xử lý `AuthenticationException`, `AccessDeniedException`
-- `OpenApiConfig` — Bearer JWT trên Swagger UI
-
----
-
-## 3. Cấu trúc file & vai trò từng file
-
-```
-src/main/java/com/portfolio/
-│
-├── module/auth/                          ← Module nghiệp vụ Auth
-│   ├── AuthController.java               ← REST API: login, logout, refresh, me
-│   ├── AuthService.java                  ← Logic xác thực, tạo/revoke token
-│   ├── domain/
-│   │   ├── AdminRole.java                ← Enum role: ADMIN
-│   │   ├── AdminUser.java                ← Entity JPA → bảng admin_users
-│   │   ├── RefreshToken.java             ← Entity JPA → bảng refresh_tokens
-│   │   ├── AdminUserRepository.java      ← Truy vấn user theo email
-│   │   └── RefreshTokenRepository.java   ← Truy vấn refresh token theo hash
-│   └── dto/
-│       ├── AuthDto.java                  ← LoginRequest, LoginResponse, UserResponse...
-│       └── AuthMapper.java               ← Map AdminUser → UserResponse
-│
-├── infrastructure/security/              ← Hạ tầng bảo mật
-│   ├── JwtService.java                   ← Tạo/verify JWT access token
-│   ├── JwtAuthenticationFilter.java      ← Filter đọc Bearer token mỗi request
-│   ├── AdminUserPrincipal.java           ← UserDetails cho Spring Security
-│   ├── AdminUserDetailsService.java      ← Load user từ DB theo email/id
-│   └── LoginRateLimiter.java             ← Chống brute force login theo IP
-│
-├── config/
-│   ├── SecurityConfig.java               ← ★ Phân quyền route, CORS, password encoder
-│   ├── JwtProperties.java                ← Đọc app.jwt.* từ YAML
-│   ├── AdminSeedProperties.java          ← Đọc app.admin.* từ YAML
-│   ├── AdminUserSeeder.java              ← Seed tài khoản admin lần đầu (dev)
-│   └── OpenApiConfig.java                ← Swagger + Bearer auth scheme
-│
-└── shared/
-    ├── response/ApiError.java            ← Mã lỗi AUTH_UNAUTHORIZED, TOKEN_INVALID...
-    └── exception/GlobalExceptionHandler.java ← Trả ApiResponse khi 401/403
-
-src/main/resources/
-├── application.yml                       ← Config JWT, CORS, rate limit (base)
-├── application-dev.yml                   ← Bật seed admin + password dev
-├── application-prod.yml                  ← Tắt seed admin
-├── application-staging.yml               ← Tắt seed admin
-└── db/schema-dev.sql                     ← Index cho admin_users, refresh_tokens
-
-pom.xml                                   ← Dependencies Security + JJWT
-```
-
-### Bảng tóm tắt vai trò
-
-| File | Làm gì |
-|------|--------|
-| `SecurityConfig.java` | **Trung tâm phân quyền** — quyết định API nào public, API nào cần ADMIN |
-| `JwtAuthenticationFilter.java` | Parse JWT từ header, gắn user vào `SecurityContext` |
-| `JwtService.java` | Ký JWT với secret key, kiểm tra expiry |
-| `AuthService.java` | Verify password bcrypt, tạo token, revoke refresh token |
-| `AuthController.java` | Expose REST endpoint cho FE gọi |
-| `AdminUser.java` | Lưu thông tin admin (email, password hash, role...) |
-| `RefreshToken.java` | Lưu refresh token (hash, không lưu plain text) |
-| `AdminUserSeeder.java` | Dev: tự insert admin nếu chưa có |
-| `LoginRateLimiter.java` | Block IP login quá 10 lần/phút |
-
----
-
-## 4. Thiết kế database (Code-first)
-
-Hibernate tự tạo bảng từ entity. Schema logic:
-
-### Bảng `admin_users`
-
-| Column | Type | Mô tả |
-|--------|------|-------|
-| `id` | UUID PK | Primary key |
-| `email` | VARCHAR UNIQUE | Email đăng nhập |
-| `password_hash` | VARCHAR | bcrypt cost 12 |
-| `name` | VARCHAR | Tên hiển thị |
-| `avatar` | VARCHAR | URL avatar |
-| `role` | VARCHAR | `ADMIN` |
-| `is_active` | BOOLEAN | `false` = khóa tài khoản |
-| `last_login_at` | TIMESTAMP | Lần login cuối |
-| `created_at` | TIMESTAMP | Audit |
-| `updated_at` | TIMESTAMP | Audit |
-| `created_by` | VARCHAR(100) | Audit |
-| `updated_by` | VARCHAR(100) | Audit |
-| `deleted` | BOOLEAN | Soft delete |
-
-Entity: `AdminUser.java` extends `BaseEntity`
-
-### Bảng `refresh_tokens`
-
-| Column | Type | Mô tả |
-|--------|------|-------|
-| `id` | UUID PK | Primary key |
-| `user_id` | UUID FK | → `admin_users.id` |
-| `token_hash` | VARCHAR UNIQUE | SHA-256 của raw refresh token |
-| `expires_at` | TIMESTAMP | Hết hạn (30 ngày) |
-| `revoked_at` | TIMESTAMP NULL | Set khi logout |
-| + audit columns | | Từ `BaseEntity` |
-
-Entity: `RefreshToken.java` extends `BaseEntity`
-
-> **Lưu ý:** Refresh token **không lưu plain text** trong DB — chỉ lưu hash SHA-256.
-
----
-
-## 5. Cấu hình application
-
-### `application.yml` (base)
-
-```yaml
-app:
-  cors:
-    allowed-origins: http://localhost:4200
-  jwt:
-    secret: ${JWT_SECRET:change-me-in-production-use-at-least-256-bit-secret-key!!}
-    access-token-expiration-seconds: 3600      # 1 giờ
-    refresh-token-expiration-days: 30
-  admin:
-    seed-enabled: false                          # prod/staging: luôn false
-    seed-email: admin@yenhs.dev
-    seed-password: ${ADMIN_SEED_PASSWORD:}
-    seed-name: Yen Hoang
-    seed-avatar: https://api.dicebear.com/7.x/avataaars/svg?seed=Yen
-  auth:
-    login-rate-limit: 10                         # 10 lần
-    login-rate-window-seconds: 60                # / 1 phút / IP
-
-spring:
-  profiles:
-    active: dev                                  # Mặc định chạy dev
-```
-
-### `application-dev.yml`
-
-```yaml
-app:
-  admin:
-    seed-enabled: true
-    seed-password: ${ADMIN_SEED_PASSWORD:Admin@123456}
-```
-
-### Biến môi trường production
-
-| Biến | Bắt buộc | Mô tả |
-|------|----------|-------|
-| `JWT_SECRET` | ✅ | Secret key ≥ 32 ký tự |
-| `ADMIN_SEED_PASSWORD` | ❌ | Chỉ dùng khi seed admin thủ công |
-
----
-
-## 6. API Auth — chi tiết endpoint
-
-Tất cả response theo wrapper `ApiResponse<T>`:
+**Validation error (422)** — field lỗi nằm trong `data`:
 
 ```json
 {
-  "success": true,
-  "message": "...",
-  "data": { ... },
-  "timestamp": "2026-07-02T10:00:00Z",
-  "error": null
+  "success": false,
+  "message": "Validation failed for 2 field(s)",
+  "data": {
+    "email": "must not be blank",
+    "password": "must not be blank"
+  },
+  "error": "VALIDATION_FAILED",
+  "timestamp": "2026-07-13T09:00:00Z"
+}
+```
+
+**Business error (4xx)** — không có `data`:
+
+```json
+{
+  "success": false,
+  "message": "Invalid email or password",
+  "error": "AUTH_UNAUTHORIZED",
+  "timestamp": "2026-07-13T09:00:00Z"
 }
 ```
 
 ---
 
+## 3. Cấu trúc file
+
+```
+src/main/java/com/portfolio/
+├── module/auth/
+│   ├── AuthController.java
+│   ├── AuthService.java
+│   ├── domain/ (AdminUser, RefreshToken, AdminRole, *Repository)
+│   └── dto/ (AuthDto, AuthMapper)
+├── infrastructure/security/ (JwtService, JwtAuthenticationFilter, ...)
+├── config/ (SecurityConfig, JwtProperties, AdminUserSeeder, ...)
+└── shared/ (ApiError, GlobalExceptionHandler)
+```
+
+---
+
+## 4. Database
+
+### Bảng `admin_users`
+
+| Column | Type | Mô tả |
+|--------|------|-------|
+| `id` | UUID PK | Khóa chính |
+| `email` | VARCHAR UNIQUE | Email đăng nhập |
+| `password_hash` | VARCHAR | bcrypt cost 12 |
+| `name` | VARCHAR(150) | Tên hiển thị |
+| `avatar` | VARCHAR(500) | URL avatar, có thể `null` |
+| `role` | VARCHAR | `ADMIN` |
+| `is_active` | BOOLEAN | `false` = khóa tài khoản |
+| `last_login_at` | TIMESTAMP | Lần login cuối |
+| + audit columns | | `created_at`, `updated_at`, `deleted`... |
+
+### Bảng `refresh_tokens`
+
+| Column | Type | Mô tả |
+|--------|------|-------|
+| `id` | UUID PK | Khóa chính |
+| `user_id` | UUID FK | → `admin_users.id` |
+| `token_hash` | VARCHAR UNIQUE | SHA-256 của raw refresh token |
+| `expires_at` | TIMESTAMP | Hết hạn (30 ngày) |
+| `revoked_at` | TIMESTAMP NULL | Set khi logout |
+
+> Refresh token **không lưu plain text** trong DB — chỉ lưu hash SHA-256.
+
+---
+
+## 5. Cấu hình application
+
+| Setting | Default | Mô tả |
+|---------|---------|-------|
+| `app.jwt.access-token-expiration-seconds` | `3600` | Access token TTL (giây) |
+| `app.jwt.refresh-token-expiration-days` | `30` | Refresh token TTL (ngày) |
+| `app.auth.login-rate-limit` | `10` | Số lần login tối đa |
+| `app.auth.login-rate-window-seconds` | `60` | Cửa sổ rate limit (giây) |
+| `app.admin.seed-enabled` | `false` (prod) / `true` (dev) | Tự seed admin |
+
+**JWT payload (access token):**
+
+| Claim | Type | Mô tả |
+|-------|------|-------|
+| `sub` | `string` (UUID) | ID admin user |
+| `email` | `string` | Email admin |
+| `role` | `string` | `"ADMIN"` |
+| `iat` | `number` | Issued-at (Unix seconds) |
+| `exp` | `number` | Expiry (Unix seconds) |
+
+---
+
+## 6. Chi tiết từng API
+
+> **Response mẫu đầy đủ (success + error):** xem [Phụ lục §14](#14-phụ-lục--tất-cả-response-mẫu).
+
 ### 6.1 `POST /api/auth/login` — Đăng nhập
 
 | | |
 |---|---|
-| **Auth** | ❌ Public |
-| **Rate limit** | 10 lần/phút/IP |
+| **Auth** | Không cần (public) |
+| **Rate limit** | 10 lần / 60 giây / IP |
+| **Content-Type** | `application/json` |
+| **HTTP success** | `200` |
 
-**Request:**
+#### Request body — `LoginRequest`
+
+| Field | Type | Bắt buộc | Validation | Mô tả |
+|-------|------|:--------:|------------|-------|
+| `email` | `string` | ✅ | `@NotBlank`, `@Email` | Email đăng nhập. Server trim whitespace trước khi lookup. Lookup **không phân biệt hoa thường** |
+| `password` | `string` | ✅ | `@NotBlank` | Mật khẩu plain-text. **Không trim** bởi server. So sánh với bcrypt hash |
+
+**Ví dụ:**
 ```json
 {
   "email": "admin@yenhs.dev",
@@ -289,14 +206,36 @@ Tất cả response theo wrapper `ApiResponse<T>`:
 }
 ```
 
-**Response 200:**
+#### Response `data` — `LoginResponse`
+
+| Field | Type | Mô tả |
+|-------|------|-------|
+| `accessToken` | `string` | JWT access token (HS256) |
+| `refreshToken` | `string` | Raw refresh token (48 bytes, Base64 URL). Chỉ trả 1 lần tại login |
+| `expiresIn` | `number` | Thời gian sống access token (giây), mặc định `3600` |
+| `user` | `UserResponse` | Thông tin admin (xem bảng dưới) |
+
+**`user` — `UserResponse`:**
+
+| Field | Type | Mô tả |
+|-------|------|-------|
+| `id` | `string` (UUID) | ID admin |
+| `email` | `string` | Email |
+| `name` | `string` | Tên hiển thị |
+| `avatar` | `string` \| `null` | URL avatar |
+| `role` | `string` | `"ADMIN"` |
+
+**Side effects:** Cập nhật `last_login_at`; tạo refresh token mới trong DB.
+
+#### Response mẫu (`200`)
+
 ```json
 {
   "success": true,
   "message": "Đăng nhập thành công",
   "data": {
     "accessToken": "eyJhbGciOiJIUzI1NiIs...",
-    "refreshToken": "raw-refresh-token-string",
+    "refreshToken": "kR3f8xP2mN9vL1qW7yT0uA5bC6dE4gH8jK2lM3nO",
     "expiresIn": 3600,
     "user": {
       "id": "550e8400-e29b-41d4-a716-446655440000",
@@ -305,18 +244,97 @@ Tất cả response theo wrapper `ApiResponse<T>`:
       "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Yen",
       "role": "ADMIN"
     }
-  }
+  },
+  "timestamp": "2026-07-13T10:00:00Z"
 }
 ```
 
-**Lỗi thường gặp:**
+#### Mục đích từng field trong response
+
+| Field | Mục đích / Dùng để làm gì |
+|-------|---------------------------|
+| `success` | FE kiểm tra login có thành công không trước khi lưu token |
+| `message` | Hiển thị toast/snackbar "Đăng nhập thành công" |
+| `data.accessToken` | Lưu vào `localStorage.admin_token`; gắn header `Authorization: Bearer ...` cho mọi API admin |
+| `data.refreshToken` | Lưu vào `localStorage.admin_refresh_token`; dùng gọi `/api/auth/refresh` khi access token hết hạn |
+| `data.expiresIn` | FE tính thời điểm hết hạn token (giây) để chủ động refresh trước khi expire |
+| `data.user.id` | Khóa định danh admin; dùng audit/log nếu cần |
+| `data.user.email` | Hiển thị email trên header admin, profile dropdown |
+| `data.user.name` | Hiển thị tên admin trên UI (sidebar, avatar label) |
+| `data.user.avatar` | Render ảnh đại diện admin; fallback UI nếu `null` |
+| `data.user.role` | FE guard kiểm tra quyền (`ADMIN`); ẩn menu không phù hợp |
+| `timestamp` | Debug/log; không bắt buộc cho business logic |
+
+#### Lỗi thường gặp
 
 | HTTP | Code | Khi nào |
 |------|------|---------|
-| 401 | `AUTH_UNAUTHORIZED` | Sai email/password |
-| 403 | `FORBIDDEN` | Tài khoản bị khóa (`is_active = false`) |
-| 422 | `VALIDATION_FAILED` | Thiếu email/password, email không hợp lệ |
-| 429 | `RATE_LIMIT` | Login quá nhiều lần |
+| `401` | `AUTH_UNAUTHORIZED` | Sai email hoặc password (cùng message, không tiết lộ email tồn tại) |
+| `403` | `FORBIDDEN` | Tài khoản bị khóa (`is_active = false`) |
+| `422` | `VALIDATION_FAILED` | Thiếu/sai format email, password |
+| `429` | `RATE_LIMIT` | Login quá nhiều lần từ cùng IP |
+| `400` | `BAD_REQUEST` | JSON không hợp lệ |
+
+#### Response mẫu — Lỗi
+
+**`401` — Sai email hoặc password**
+
+```json
+{
+  "success": false,
+  "message": "Invalid email or password",
+  "error": "AUTH_UNAUTHORIZED",
+  "timestamp": "2026-07-13T10:00:01Z"
+}
+```
+
+**`403` — Tài khoản bị khóa**
+
+```json
+{
+  "success": false,
+  "message": "Account is disabled",
+  "error": "FORBIDDEN",
+  "timestamp": "2026-07-13T10:00:02Z"
+}
+```
+
+**`422` — Validation thất bại**
+
+```json
+{
+  "success": false,
+  "message": "Validation failed for 2 field(s)",
+  "data": {
+    "email": "must be a well-formed email address",
+    "password": "must not be blank"
+  },
+  "error": "VALIDATION_FAILED",
+  "timestamp": "2026-07-13T10:00:03Z"
+}
+```
+
+**`429` — Rate limit**
+
+```json
+{
+  "success": false,
+  "message": "Too many login attempts. Please try again later.",
+  "error": "RATE_LIMIT",
+  "timestamp": "2026-07-13T10:00:04Z"
+}
+```
+
+**`400` — JSON malformed**
+
+```json
+{
+  "success": false,
+  "message": "Malformed JSON request body",
+  "error": "BAD_REQUEST",
+  "timestamp": "2026-07-13T10:00:05Z"
+}
+```
 
 ---
 
@@ -324,30 +342,102 @@ Tất cả response theo wrapper `ApiResponse<T>`:
 
 | | |
 |---|---|
-| **Auth** | ✅ Bearer JWT + role ADMIN |
+| **Auth** | ✅ `Authorization: Bearer {accessToken}` + role `ADMIN` |
+| **Content-Type** | `application/json` (body tùy chọn) |
+| **HTTP success** | `200` |
 
-**Request header:**
-```
-Authorization: Bearer {accessToken}
-```
+#### Request header
 
-**Request body (optional):**
-```json
-{
-  "refreshToken": "raw-refresh-token-string"
-}
-```
+| Header | Bắt buộc | Mô tả |
+|--------|:--------:|-------|
+| `Authorization` | ✅ | `Bearer {accessToken}` |
 
-**Response 200:**
+#### Request body — `LogoutRequest` (tùy chọn)
+
+| Field | Type | Bắt buộc | Validation | Mô tả |
+|-------|------|:--------:|------------|-------|
+| `refreshToken` | `string` | ❌ | Không có | Nếu gửi và không rỗng → revoke refresh token đó trong DB (`revoked_at`) |
+
+**Các trường hợp:**
+
+| Body | Hành vi |
+|------|---------|
+| Không gửi body | Xóa SecurityContext, trả success |
+| `{ "refreshToken": "..." }` | Revoke token + xóa context |
+| `{}` hoặc `refreshToken` rỗng | Không revoke token, vẫn trả success |
+
+#### Response
+
+| Field | Type | Mô tả |
+|-------|------|-------|
+| `success` | `boolean` | `true` |
+| `message` | `string` | `"Đã đăng xuất"` |
+| `data` | `null` | Không có payload |
+
+#### Response mẫu (`200`)
+
 ```json
 {
   "success": true,
   "message": "Đã đăng xuất",
-  "data": null
+  "timestamp": "2026-07-13T10:05:00Z"
 }
 ```
 
-> Gửi kèm `refreshToken` trong body để backend revoke token đó trong DB.
+> `data` không xuất hiện trong JSON (`@JsonInclude(NON_NULL)`).
+
+#### Mục đích từng field trong response
+
+| Field | Mục đích / Dùng để làm gì |
+|-------|---------------------------|
+| `success` | FE xác nhận logout server-side thành công |
+| `message` | Hiển thị "Đã đăng xuất" cho user |
+| `data` | Luôn `null` — không có payload; FE tự xóa token/local storage |
+| `timestamp` | Thời điểm server xử lý logout |
+
+**FE sau khi nhận response:** xóa `admin_token`, `admin_refresh_token`, `admin_user` khỏi storage và redirect `/admin/login`.
+
+#### Lỗi thường gặp
+
+| HTTP | Code | Khi nào |
+|------|------|---------|
+| `401` | `AUTH_UNAUTHORIZED` | Thiếu/invalid/expired JWT |
+| `403` | `FORBIDDEN` | Không đủ quyền |
+
+#### Response mẫu — Lỗi
+
+**`401` — Thiếu header Authorization**
+
+```json
+{
+  "success": false,
+  "message": "Unauthorized",
+  "error": "AUTH_UNAUTHORIZED",
+  "timestamp": "2026-07-13T10:05:01Z"
+}
+```
+
+**`401` — Access token hết hạn hoặc invalid**
+
+```json
+{
+  "success": false,
+  "message": "Unauthorized",
+  "error": "AUTH_UNAUTHORIZED",
+  "timestamp": "2026-07-13T10:05:02Z"
+}
+```
+
+**`403` — Token hợp lệ nhưng không có role ADMIN**
+
+```json
+{
+  "success": false,
+  "message": "Access denied",
+  "error": "FORBIDDEN",
+  "timestamp": "2026-07-13T10:05:03Z"
+}
+```
 
 ---
 
@@ -355,27 +445,127 @@ Authorization: Bearer {accessToken}
 
 | | |
 |---|---|
-| **Auth** | ❌ Public (cần refresh token trong body) |
+| **Auth** | Không cần (public). Xác thực qua refresh token trong body |
+| **Content-Type** | `application/json` |
+| **HTTP success** | `200` |
 
-**Request:**
+> **Lưu ý:** Refresh **không** rotate refresh token — chỉ trả access token mới.
+
+#### Request body — `RefreshRequest`
+
+| Field | Type | Bắt buộc | Validation | Mô tả |
+|-------|------|:--------:|------------|-------|
+| `refreshToken` | `string` | ✅ | `@NotBlank` | Raw refresh token từ response login |
+
+**Ví dụ:**
 ```json
 {
   "refreshToken": "raw-refresh-token-string"
 }
 ```
 
-**Response 200:**
+#### Response `data` — `RefreshResponse`
+
+| Field | Type | Mô tả |
+|-------|------|-------|
+| `accessToken` | `string` | JWT access token mới |
+| `expiresIn` | `number` | Thời gian sống access token (giây) |
+
+#### Response mẫu (`200`)
+
 ```json
 {
   "success": true,
+  "message": "Success",
   "data": {
-    "accessToken": "eyJnew...",
+    "accessToken": "eyJhbGciOiJIUzI1NiIs...new",
     "expiresIn": 3600
-  }
+  },
+  "timestamp": "2026-07-13T10:10:00Z"
 }
 ```
 
-**Lỗi:** 401 `TOKEN_INVALID` — refresh token hết hạn, bị revoke, hoặc không tồn tại.
+#### Mục đích từng field trong response
+
+| Field | Mục đích / Dùng để làm gì |
+|-------|---------------------------|
+| `success` | FE biết refresh thành công, có thể retry request bị 401 |
+| `message` | Thông báo mặc định; thường không hiển thị UI |
+| `data.accessToken` | **Thay thế** token cũ trong storage; interceptor dùng token mới |
+| `data.expiresIn` | Cập nhật timer hết hạn token trên FE |
+| `timestamp` | Debug/log |
+
+> Response **không** trả `refreshToken` mới — FE giữ refresh token cũ cho đến khi logout.
+
+#### Lỗi thường gặp
+
+| HTTP | Code | Message | Khi nào |
+|------|------|---------|---------|
+| `401` | `TOKEN_INVALID` | `"Refresh token invalid"` | Hash không tồn tại trong DB |
+| `401` | `TOKEN_INVALID` | `"Refresh token expired"` | Token bị revoke hoặc `expires_at` đã qua |
+| `403` | `FORBIDDEN` | `"Account is disabled"` | User liên kết bị khóa |
+| `422` | `VALIDATION_FAILED` | — | Thiếu `refreshToken` |
+| `400` | `BAD_REQUEST` | `"Malformed JSON request body"` | JSON không hợp lệ |
+
+#### Response mẫu — Lỗi
+
+**`401` — Refresh token không tồn tại**
+
+```json
+{
+  "success": false,
+  "message": "Refresh token invalid",
+  "error": "TOKEN_INVALID",
+  "timestamp": "2026-07-13T10:10:01Z"
+}
+```
+
+**`401` — Refresh token hết hạn hoặc đã revoke**
+
+```json
+{
+  "success": false,
+  "message": "Refresh token expired",
+  "error": "TOKEN_INVALID",
+  "timestamp": "2026-07-13T10:10:02Z"
+}
+```
+
+**`403` — Tài khoản bị khóa**
+
+```json
+{
+  "success": false,
+  "message": "Account is disabled",
+  "error": "FORBIDDEN",
+  "timestamp": "2026-07-13T10:10:03Z"
+}
+```
+
+**`422` — Thiếu refreshToken**
+
+```json
+{
+  "success": false,
+  "message": "Validation failed for 1 field(s)",
+  "data": {
+    "refreshToken": "must not be blank"
+  },
+  "error": "VALIDATION_FAILED",
+  "timestamp": "2026-07-13T10:10:04Z"
+}
+```
+
+**`400` — JSON malformed**
+
+```json
+{
+  "success": false,
+  "message": "Malformed JSON request body",
+  "error": "BAD_REQUEST",
+  "timestamp": "2026-07-13T10:10:05Z"
+}
+```
 
 ---
 
@@ -383,40 +573,110 @@ Authorization: Bearer {accessToken}
 
 | | |
 |---|---|
-| **Auth** | ✅ Bearer JWT + role ADMIN |
+| **Auth** | ✅ `Authorization: Bearer {accessToken}` + role `ADMIN` |
+| **Request body** | Không có |
+| **HTTP success** | `200` |
 
-**Request header:**
-```
-Authorization: Bearer {accessToken}
-```
+#### Request header
 
-**Response 200:**
+| Header | Bắt buộc | Mô tả |
+|--------|:--------:|-------|
+| `Authorization` | ✅ | `Bearer {accessToken}` |
+
+#### Response `data` — `UserResponse`
+
+| Field | Type | Mô tả |
+|-------|------|-------|
+| `id` | `string` (UUID) | ID admin |
+| `email` | `string` | Email |
+| `name` | `string` | Tên hiển thị |
+| `avatar` | `string` \| `null` | URL avatar |
+| `role` | `string` | `"ADMIN"` |
+
+**FE usage:** App khởi động → có token trong storage → gọi `/api/auth/me` → `200` giữ session, `401` logout.
+
+#### Response mẫu (`200`)
+
 ```json
 {
   "success": true,
+  "message": "Success",
   "data": {
     "id": "550e8400-e29b-41d4-a716-446655440000",
     "email": "admin@yenhs.dev",
     "name": "Yen Hoang",
-    "avatar": "https://...",
+    "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Yen",
     "role": "ADMIN"
-  }
+  },
+  "timestamp": "2026-07-13T10:15:00Z"
 }
 ```
 
-**FE usage:** App khởi động → nếu có token trong storage → gọi `/api/auth/me` → 200 giữ session, 401 logout.
+#### Mục đích từng field trong response
 
----
+| Field | Mục đích / Dùng để làm gì |
+|-------|---------------------------|
+| `success` | FE xác nhận session còn hợp lệ khi app khởi động lại |
+| `message` | Thông báo mặc định |
+| `data.id` | Định danh admin hiện tại |
+| `data.email` | Hiển thị trên UI admin; so khớp với JWT claim |
+| `data.name` | Render tên trên header/sidebar |
+| `data.avatar` | Ảnh profile admin |
+| `data.role` | Kiểm tra quyền truy cập route admin |
+| `timestamp` | Debug/log |
 
-### JWT payload
+#### Lỗi thường gặp
+
+| HTTP | Code | Khi nào |
+|------|------|---------|
+| `401` | `AUTH_UNAUTHORIZED` | Thiếu/invalid JWT, user đã bị xóa |
+| `403` | `FORBIDDEN` | Không đủ quyền |
+
+> JWT hợp lệ cho account bị disable vẫn có thể trả `200` cho đến khi token hết hạn (`me()` không re-check `is_active`).
+
+#### Response mẫu — Lỗi
+
+**`401` — Thiếu header Authorization**
 
 ```json
 {
-  "sub": "550e8400-e29b-41d4-a716-446655440000",
-  "email": "admin@yenhs.dev",
-  "role": "ADMIN",
-  "iat": 1719900000,
-  "exp": 1719903600
+  "success": false,
+  "message": "Unauthorized",
+  "error": "AUTH_UNAUTHORIZED",
+  "timestamp": "2026-07-13T10:15:01Z"
+}
+```
+
+**`401` — Access token hết hạn hoặc invalid**
+
+```json
+{
+  "success": false,
+  "message": "Unauthorized",
+  "error": "AUTH_UNAUTHORIZED",
+  "timestamp": "2026-07-13T10:15:02Z"
+}
+```
+
+**`401` — User đã bị xóa khỏi DB (JWT còn hợp lệ)**
+
+```json
+{
+  "success": false,
+  "message": "User not found",
+  "error": "AUTH_UNAUTHORIZED",
+  "timestamp": "2026-07-13T10:15:03Z"
+}
+```
+
+**`403` — Không có role ADMIN**
+
+```json
+{
+  "success": false,
+  "message": "Access denied",
+  "error": "FORBIDDEN",
+  "timestamp": "2026-07-13T10:15:04Z"
 }
 ```
 
@@ -424,85 +684,25 @@ Authorization: Bearer {accessToken}
 
 ## 7. Phân quyền toàn hệ thống
 
-Cấu hình thực tế nằm trong `SecurityConfig.java`.
+### Ma trận Auth endpoints
 
-### 7.1 Ma trận phân quyền chi tiết
+| Endpoint | Method | Auth |
+|----------|--------|------|
+| `/api/auth/login` | POST | Public |
+| `/api/auth/refresh` | POST | Public |
+| `/api/auth/logout` | POST | Bearer JWT + `ADMIN` |
+| `/api/auth/me` | GET | Bearer JWT + `ADMIN` |
 
-#### A. Không cần đăng nhập (Public)
-
-| Endpoint | Method | Ai được gọi | Ghi chú |
-|----------|--------|-------------|---------|
-| `/api/auth/login` | POST | Ai cũng được | Rate limit 10/phút/IP |
-| `/api/auth/refresh` | POST | Ai cũng được | Cần refresh token hợp lệ trong body |
-| `/api/public/**` | GET | Ai cũng được | Dữ liệu Home (sẽ implement phase sau) |
-| `/api/contact` | POST | Ai cũng được | Form liên hệ (sẽ implement phase sau) |
-| `/swagger-ui/**` | GET | Ai cũng được | Swagger UI |
-| `/v3/api-docs/**` | GET | Ai cũng được | OpenAPI spec |
-
-#### B. Cần đăng nhập — role ADMIN
-
-| Endpoint | Method | Role | Header bắt buộc |
-|----------|--------|------|-----------------|
-| `/api/auth/me` | GET | ADMIN | `Authorization: Bearer {token}` |
-| `/api/auth/logout` | POST | ADMIN | `Authorization: Bearer {token}` |
-| `/api/admin/**` | ALL | ADMIN | `Authorization: Bearer {token}` |
-| `/api/messages/**` | ALL | ADMIN | `Authorization: Bearer {token}` |
-| `/api/upload/**` | ALL | ADMIN | `Authorization: Bearer {token}` |
-
-#### C. Tạm mở (chưa yêu cầu token)
-
-| Endpoint | Method | Ghi chú |
-|----------|--------|---------|
-| `/api/test-apis/**` | ALL | Module demo — sẽ khóa hoặc xóa khi production |
-| Mọi route khác chưa khai báo | ALL | `anyRequest().permitAll()` |
-
-> **Khi thêm module mới (hero, footer...):** đặt route admin dưới `/api/admin/**` — tự động được bảo vệ bởi `SecurityConfig`.
-
-### 7.2 Pipeline kiểm tra quyền
+### Pipeline kiểm tra quyền
 
 ```
-Request
-  │
-  ▼
-[CORS Filter]
-  │
-  ▼
-[JwtAuthenticationFilter]
-  ├── Không có Authorization header → SecurityContext rỗng
-  ├── Có Bearer token hợp lệ → gắn AdminUserPrincipal + role ADMIN
-  └── Token invalid/expired → bỏ qua (coi như chưa login)
-  │
-  ▼
-[Spring Security authorizeHttpRequests]
-  ├── Route public → cho qua
-  ├── Route cần ADMIN + chưa login → 401 AUTH_UNAUTHORIZED
-  ├── Route cần ADMIN + đã login → cho qua
-  └── Route cần ADMIN + sai role → 403 FORBIDDEN
-  │
-  ▼
-[Controller]
+Request → CORS Filter → JwtAuthenticationFilter → Spring Security → Controller
 ```
-
-### 7.3 401 vs 403
 
 | HTTP | Ý nghĩa | Khi nào |
 |------|---------|---------|
-| **401 Unauthorized** | Chưa đăng nhập / token hết hạn / token sai | Không gửi header, token invalid |
-| **403 Forbidden** | Đã login nhưng không đủ quyền | Token hợp lệ nhưng role ≠ ADMIN, hoặc account bị khóa |
-
-### 7.4 Ma trận tóm tắt: Ai làm được gì?
-
-| Hành động | Khách (anonymous) | Admin (đã login) |
-|-----------|:-----------------:|:----------------:|
-| Xem trang Home (`GET /api/public/*`) | ✅ | ✅ |
-| Gửi form contact (`POST /api/contact`) | ✅ | ✅ |
-| Login (`POST /api/auth/login`) | ✅ | ✅ |
-| Refresh token | ✅ (cần refresh token) | ✅ |
-| Vào `/admin/*` UI | ❌ FE redirect login | ✅ |
-| Sửa nội dung (`/api/admin/**`) | ❌ 401 | ✅ |
-| Upload ảnh (`/api/upload/**`) | ❌ 401 | ✅ |
-| Đọc inbox (`/api/messages/**`) | ❌ 401 | ✅ |
-| Gọi `/api/test-apis/**` | ✅ (tạm thời) | ✅ |
+| **401** | Chưa đăng nhập / token hết hạn / token sai | Không gửi header, token invalid |
+| **403** | Đã login nhưng không đủ quyền | Role ≠ ADMIN, account bị khóa |
 
 ---
 
@@ -511,79 +711,39 @@ Request
 ### Login
 
 ```
-FE                          Backend                         DB
-│                              │                              │
-│ POST /api/auth/login         │                              │
-│ { email, password }          │                              │
-├─────────────────────────────►│                              │
-│                              │ findByEmail + bcrypt verify  │
-│                              ├─────────────────────────────►│
-│                              │◄─────────────────────────────┤
-│                              │ generate JWT access token    │
-│                              │ generate refresh token (hash)│
-│                              ├─────────────────────────────►│ save refresh_tokens
-│◄─────────────────────────────┤                              │
-│ accessToken + refreshToken   │                              │
-│ + user                       │                              │
-```
-
-### Request admin có token
-
-```
-FE                          JwtAuthenticationFilter           Controller
-│                              │                              │
-│ GET /api/admin/hero          │                              │
-│ Authorization: Bearer xxx    │                              │
-├─────────────────────────────►│                              │
-│                              │ verify JWT signature + exp   │
-│                              │ load user → SecurityContext  │
-│                              ├─────────────────────────────►│
-│                              │                              │ business logic
-│◄─────────────────────────────┴──────────────────────────────┤
-│ 200 OK                                                       │
+FE → POST /api/auth/login { email, password }
+   → verify bcrypt → generate JWT + refresh token
+   → save refresh_tokens → return tokens + user
 ```
 
 ### Token hết hạn
 
 ```
-FE → API → 401 TOKEN_EXPIRED
+FE → API → 401
 FE → POST /api/auth/refresh { refreshToken }
-  → 200 { accessToken } → retry request
-  → 401 → logout + redirect /admin/login
+   → 200 { accessToken } → retry request
+   → 401 → logout + redirect /admin/login
 ```
 
 ---
 
 ## 9. Mã lỗi & HTTP status
 
-| ApiError code | HTTP | Mô tả |
-|---------------|------|-------|
-| `AUTH_UNAUTHORIZED` | 401 | Sai credentials / chưa login |
-| `TOKEN_EXPIRED` | 401 | Access token hết hạn |
-| `TOKEN_INVALID` | 401 | Token sai / refresh token invalid |
+| Enum `error` | HTTP | Mô tả |
+|--------------|------|-------|
+| `AUTH_UNAUTHORIZED` | 401 | Sai credentials / chưa login / token invalid |
+| `TOKEN_INVALID` | 401 | Refresh token invalid/expired |
+| `TOKEN_EXPIRED` | 401 | Định nghĩa trong code; filter thường trả `AUTH_UNAUTHORIZED` |
 | `FORBIDDEN` | 403 | Không đủ quyền / account bị khóa |
 | `RATE_LIMIT` | 429 | Login quá nhiều lần |
-| `VALIDATION_FAILED` | 422 | Thiếu/sai format email, password |
+| `VALIDATION_FAILED` | 422 | Validation body thất bại |
+| `BAD_REQUEST` | 400 | JSON malformed |
 
-Response lỗi mẫu:
-```json
-{
-  "success": false,
-  "message": "Invalid email or password",
-  "data": null,
-  "error": {
-    "code": "AUTH_UNAUTHORIZED",
-    "message": "Unauthorized"
-  },
-  "timestamp": "2026-07-02T10:00:00Z"
-}
-```
+> Mỗi enum còn có `code` nội bộ (vd `ERR_1005` cho `TOKEN_INVALID`) — FE chỉ cần đọc field `error` (string enum name) và `message`.
 
 ---
 
 ## 10. Tài khoản admin dev
-
-Tự tạo lần đầu qua `AdminUserSeeder` khi `app.admin.seed-enabled: true`.
 
 | | |
 |---|---|
@@ -591,63 +751,37 @@ Tự tạo lần đầu qua `AdminUserSeeder` khi `app.admin.seed-enabled: true`
 | **Password** | `Admin@123456` |
 | **Role** | `ADMIN` |
 
-> Chỉ dùng dev. Production: `seed-enabled: false`, tạo admin thủ công hoặc qua migration.
+Tự tạo qua `AdminUserSeeder` khi `app.admin.seed-enabled: true` (dev).
 
 ---
 
 ## 11. Cách test
 
-### Chạy app
-
 ```bash
-# PostgreSQL + database portfolio_dev phải tồn tại
-.\mvnw.cmd spring-boot:run
-```
-
-### Login
-
-```bash
+# Login
 curl -X POST http://localhost:8080/api/auth/login \
   -H "Content-Type: application/json" \
   -d "{\"email\":\"admin@yenhs.dev\",\"password\":\"Admin@123456\"}"
-```
 
-### Me (thay TOKEN)
-
-```bash
+# Me
 curl http://localhost:8080/api/auth/me \
   -H "Authorization: Bearer TOKEN"
-```
 
-### Refresh
-
-```bash
+# Refresh
 curl -X POST http://localhost:8080/api/auth/refresh \
   -H "Content-Type: application/json" \
   -d "{\"refreshToken\":\"REFRESH_TOKEN\"}"
-```
 
-### Logout
-
-```bash
+# Logout
 curl -X POST http://localhost:8080/api/auth/logout \
   -H "Authorization: Bearer TOKEN" \
   -H "Content-Type: application/json" \
   -d "{\"refreshToken\":\"REFRESH_TOKEN\"}"
 ```
 
-### Swagger UI
-
-1. Mở `http://localhost:8080/swagger-ui.html`
-2. Gọi `POST /api/auth/login` → copy `accessToken`
-3. Click **Authorize** → nhập `Bearer {accessToken}`
-4. Test các API admin
-
 ---
 
 ## 12. Tích hợp Frontend
-
-Mapping với `portfolio-fe`:
 
 | FE constant | Backend endpoint |
 |-------------|-----------------|
@@ -662,15 +796,6 @@ Mapping với `portfolio-fe`:
 | `data.user` | `localStorage.admin_user` |
 | `data.refreshToken` | `localStorage.admin_refresh_token` |
 
-FE files liên quan:
-```
-portfolio-fe/src/app/features/admin/store/auth.store.ts
-portfolio-fe/src/app/features/admin/services/auth.service.ts
-portfolio-fe/src/app/features/admin/interceptors/auth.interceptor.ts
-portfolio-fe/src/app/features/admin/guards/auth.guard.ts
-portfolio-fe/doc/auth.md
-```
-
 ---
 
 ## 13. Checklist production
@@ -679,24 +804,283 @@ portfolio-fe/doc/auth.md
 - [ ] `app.admin.seed-enabled: false`
 - [ ] Không hardcode password trong YAML
 - [ ] Bật HTTPS
-- [ ] Xóa/vô hiệu hóa `/api/test-apis/**` nếu không cần
-- [ ] Review CORS `allowed-origins` — chỉ domain FE thật
-- [ ] Cân nhắc httpOnly cookie cho refresh token (bảo mật hơn localStorage)
+- [ ] Review CORS `allowed-origins`
+- [ ] Cân nhắc httpOnly cookie cho refresh token
 
 ---
 
-## File liên quan (Backend)
+## 14. Phụ lục — Tất cả response mẫu
 
+> Tổng hợp **mọi response** của 4 endpoint Auth. Mọi response đều bọc trong `ApiResponse<T>`.
+
+### `POST /api/auth/login`
+
+#### `200` — Thành công
+
+```json
+{
+  "success": true,
+  "message": "Đăng nhập thành công",
+  "data": {
+    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NTBlODQwMC1lMjliLTQxZDQtYTcxNi00NDY2NTU0NDAwMDAiLCJlbWFpbCI6ImFkbWluQHllbmhzLmRldiIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc1MjQwMDAwMCwiZXhwIjoxNzUyNDAzNjAwfQ.xxxxx",
+    "refreshToken": "kR3f8xP2mN9vL1qW7yT0uA5bC6dE4gH8jK2lM3nO5pQ7rS9tU1vW3xY5zA7bC9dE",
+    "expiresIn": 3600,
+    "user": {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "email": "admin@yenhs.dev",
+      "name": "Yen Hoang",
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Yen",
+      "role": "ADMIN"
+    }
+  },
+  "timestamp": "2026-07-13T10:00:00Z"
+}
 ```
-doc/auth.md                                          ← Tài liệu này
-src/main/java/com/portfolio/module/auth/             ← Module Auth
-src/main/java/com/portfolio/infrastructure/security/ ← JWT infrastructure
-src/main/java/com/portfolio/config/SecurityConfig.java ← ★ Phân quyền
-src/main/resources/application.yml
-src/main/resources/application-dev.yml
-portfolio-fe/doc/auth.md                             ← Spec FE (đối chiếu)
+
+#### `401` — Sai email hoặc password
+
+```json
+{
+  "success": false,
+  "message": "Invalid email or password",
+  "error": "AUTH_UNAUTHORIZED",
+  "timestamp": "2026-07-13T10:00:01Z"
+}
+```
+
+#### `403` — Tài khoản bị khóa
+
+```json
+{
+  "success": false,
+  "message": "Account is disabled",
+  "error": "FORBIDDEN",
+  "timestamp": "2026-07-13T10:00:02Z"
+}
+```
+
+#### `422` — Validation thất bại
+
+```json
+{
+  "success": false,
+  "message": "Validation failed for 2 field(s)",
+  "data": {
+    "email": "must be a well-formed email address",
+    "password": "must not be blank"
+  },
+  "error": "VALIDATION_FAILED",
+  "timestamp": "2026-07-13T10:00:03Z"
+}
+```
+
+#### `429` — Rate limit
+
+```json
+{
+  "success": false,
+  "message": "Too many login attempts. Please try again later.",
+  "error": "RATE_LIMIT",
+  "timestamp": "2026-07-13T10:00:04Z"
+}
+```
+
+#### `400` — JSON malformed
+
+```json
+{
+  "success": false,
+  "message": "Malformed JSON request body",
+  "error": "BAD_REQUEST",
+  "timestamp": "2026-07-13T10:00:05Z"
+}
 ```
 
 ---
 
-*Cập nhật: 2026-07-02 — Phase 1 Auth hoàn thành*
+### `POST /api/auth/logout`
+
+#### `200` — Thành công (có hoặc không gửi body)
+
+```json
+{
+  "success": true,
+  "message": "Đã đăng xuất",
+  "timestamp": "2026-07-13T10:05:00Z"
+}
+```
+
+> `data` không xuất hiện trong JSON vì `@JsonInclude(NON_NULL)`.
+
+#### `401` — Thiếu hoặc invalid JWT
+
+```json
+{
+  "success": false,
+  "message": "Unauthorized",
+  "error": "AUTH_UNAUTHORIZED",
+  "timestamp": "2026-07-13T10:05:01Z"
+}
+```
+
+#### `403` — Không có role ADMIN
+
+```json
+{
+  "success": false,
+  "message": "Access denied",
+  "error": "FORBIDDEN",
+  "timestamp": "2026-07-13T10:05:02Z"
+}
+```
+
+---
+
+### `POST /api/auth/refresh`
+
+#### `200` — Thành công
+
+```json
+{
+  "success": true,
+  "message": "Success",
+  "data": {
+    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI1NTBlODQwMC1lMjliLTQxZDQtYTcxNi00NDY2NTU0NDAwMDAiLCJlbWFpbCI6ImFkbWluQHllbmhzLmRldiIsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc1MjQwMDAwMCwiZXhwIjoxNzUyNDAzNjAwfQ.yyyyy",
+    "expiresIn": 3600
+  },
+  "timestamp": "2026-07-13T10:10:00Z"
+}
+```
+
+#### `401` — Refresh token invalid
+
+```json
+{
+  "success": false,
+  "message": "Refresh token invalid",
+  "error": "TOKEN_INVALID",
+  "timestamp": "2026-07-13T10:10:01Z"
+}
+```
+
+#### `401` — Refresh token expired / revoked
+
+```json
+{
+  "success": false,
+  "message": "Refresh token expired",
+  "error": "TOKEN_INVALID",
+  "timestamp": "2026-07-13T10:10:02Z"
+}
+```
+
+#### `403` — Tài khoản bị khóa
+
+```json
+{
+  "success": false,
+  "message": "Account is disabled",
+  "error": "FORBIDDEN",
+  "timestamp": "2026-07-13T10:10:03Z"
+}
+```
+
+#### `422` — Thiếu refreshToken
+
+```json
+{
+  "success": false,
+  "message": "Validation failed for 1 field(s)",
+  "data": {
+    "refreshToken": "must not be blank"
+  },
+  "error": "VALIDATION_FAILED",
+  "timestamp": "2026-07-13T10:10:04Z"
+}
+```
+
+#### `400` — JSON malformed
+
+```json
+{
+  "success": false,
+  "message": "Malformed JSON request body",
+  "error": "BAD_REQUEST",
+  "timestamp": "2026-07-13T10:10:05Z"
+}
+```
+
+---
+
+### `GET /api/auth/me`
+
+#### `200` — Thành công
+
+```json
+{
+  "success": true,
+  "message": "Success",
+  "data": {
+    "id": "550e8400-e29b-41d4-a716-446655440000",
+    "email": "admin@yenhs.dev",
+    "name": "Yen Hoang",
+    "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Yen",
+    "role": "ADMIN"
+  },
+  "timestamp": "2026-07-13T10:15:00Z"
+}
+```
+
+#### `200` — Avatar null
+
+```json
+{
+  "success": true,
+  "message": "Success",
+  "data": {
+    "id": "550e8400-e29b-41d4-a716-446655440000",
+    "email": "admin@yenhs.dev",
+    "name": "Yen Hoang",
+    "avatar": null,
+    "role": "ADMIN"
+  },
+  "timestamp": "2026-07-13T10:15:00Z"
+}
+```
+
+#### `401` — Thiếu hoặc invalid JWT
+
+```json
+{
+  "success": false,
+  "message": "Unauthorized",
+  "error": "AUTH_UNAUTHORIZED",
+  "timestamp": "2026-07-13T10:15:01Z"
+}
+```
+
+#### `401` — User đã bị xóa
+
+```json
+{
+  "success": false,
+  "message": "User not found",
+  "error": "AUTH_UNAUTHORIZED",
+  "timestamp": "2026-07-13T10:15:02Z"
+}
+```
+
+#### `403` — Không có role ADMIN
+
+```json
+{
+  "success": false,
+  "message": "Access denied",
+  "error": "FORBIDDEN",
+  "timestamp": "2026-07-13T10:15:03Z"
+}
+```
+
+---
+
+*Cập nhật: 2026-07-16 — Bổ sung đầy đủ response mẫu (success + error) cho tất cả Auth API*

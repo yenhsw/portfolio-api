@@ -28,7 +28,7 @@ import java.util.UUID;
 @RequestMapping("/api/admin/projects")
 @RequiredArgsConstructor
 @Validated
-@Tag(name = "Projects Admin", description = "Quản lý section Featured Projects (type = 1) — cần Bearer JWT ADMIN")
+@Tag(name = "Projects Admin", description = "Quản lý section Featured Projects theo type — cần Bearer JWT ADMIN")
 public class ProjectsAdminController {
 
     private final ProjectsService projectsService;

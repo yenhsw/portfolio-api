@@ -28,7 +28,7 @@ import java.util.UUID;
 @RequestMapping("/api/admin/experience")
 @RequiredArgsConstructor
 @Validated
-@Tag(name = "Experience Admin", description = "Quản lý section Career Journey (type = 1) — cần Bearer JWT ADMIN")
+@Tag(name = "Experience Admin", description = "Quản lý section Career Journey theo type — cần Bearer JWT ADMIN")
 public class ExperienceAdminController {
 
     private final ExperienceService experienceService;

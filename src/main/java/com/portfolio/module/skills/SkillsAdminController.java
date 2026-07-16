@@ -28,7 +28,7 @@ import java.util.UUID;
 @RequestMapping("/api/admin/skills")
 @RequiredArgsConstructor
 @Validated
-@Tag(name = "Skills Admin", description = "Quản lý section Tech Stack (type = 1) — cần Bearer JWT ADMIN")
+@Tag(name = "Skills Admin", description = "Quản lý section Tech Stack theo type — cần Bearer JWT ADMIN")
 public class SkillsAdminController {
 
     private final SkillsService skillsService;

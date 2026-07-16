@@ -39,7 +39,7 @@ public class HeroService {
     public HeroDto.PublicAggregateResponse getPublicAggregate(Integer type) {
         HeroTypeValidator.validateQueryType(type);
         return new HeroDto.PublicAggregateResponse(
-            HeroConstants.SECTION_TYPE,
+            type,
             getSection(type),
             getAvatar(type),
             getButtons(type),

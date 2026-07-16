@@ -30,11 +30,12 @@ public class MessageAdminController {
 
     private final MessageService messageService;
 
-    @Operation(summary = "Danh sách tin nhắn (lọc theo folder)")
+    @Operation(summary = "Danh sách tin nhắn (lọc theo folder và/hoặc type)")
     @GetMapping
     public ResponseEntity<ApiResponse<List<MessageDto.MessageResponse>>> listMessages(
-            @RequestParam(value = "folder", required = false) String folder) {
-        return ResponseEntity.ok(ResponseHelper.success(messageService.listMessages(folder)));
+            @RequestParam(value = "folder", required = false) String folder,
+            @RequestParam(value = "type", required = false) Integer type) {
+        return ResponseEntity.ok(ResponseHelper.success(messageService.listMessages(folder, type)));
     }
 
     @Operation(summary = "Chi tiết tin nhắn")

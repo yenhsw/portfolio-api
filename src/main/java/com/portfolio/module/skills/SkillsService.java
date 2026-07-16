@@ -61,7 +61,7 @@ public class SkillsService {
         }
 
         return new SkillsDto.PublicAggregateResponse(
-            SkillsConstants.SECTION_TYPE,
+            type,
             getSection(type),
             statisticRepository.findBySectionTypeAndIsActiveTrueAndDeletedFalseOrderBySortOrderAsc(type)
                 .stream().map(mapper::toStatisticPublicResponse).toList(),
